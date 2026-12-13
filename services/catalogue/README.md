@@ -10,6 +10,9 @@ Variables : `MEDIAS_URL`, `COMMANDES_URL` (vides + `APP_ENV=local` = réponses s
 
 Tests : `docker compose run --rm catalogue php artisan test` (bloc `catalogue` à ajouter dans `docker-compose.yml` par C).
 
+Stock (B6) : `POST /internal/stock/reservations`, `.../confirm`, `DELETE ...`. Une réservation non confirmée expire
+après 10 minutes (`stock:liberer-expirees`, boucle de `docker/demarrer.sh`).
+
 À décider par l'équipe :
 - `GET /internal/products/commandes?ids=` (PROPOSITION), utilisée par la suppression définitive ;
 - la réduction des publicités et le champ `buyers` de la fiche ne sont couverts par aucun contrat.
