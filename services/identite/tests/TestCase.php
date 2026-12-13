@@ -50,4 +50,15 @@ abstract class TestCase extends BaseTestCase
     {
         return DB::table('evenements_sortants')->orderBy('cree_le')->pluck('type')->all();
     }
+
+    /** Avant que RefreshDatabase vide quoi que ce soit (beforeRefreshingDatabase serait écrasé par le trait). */
+    protected function setUpTraits()
+    {
+        $base = (string) config('database.connections.'.config('database.default').'.database');
+        if (! str_ends_with($base, '_test')) {
+            throw new \RuntimeException("Tests refusés : la base « $base » n'est pas une base de test (nom en _test).");
+        }
+
+        return parent::setUpTraits();
+    }
 }
