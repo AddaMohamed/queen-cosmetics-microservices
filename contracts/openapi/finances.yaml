@@ -17,7 +17,9 @@ info:
       Un changement qui ne suit pas ces transitions, ou pour une commande inconnue, est ignoré et journalisé.
     Événement reçu (flux queen.identite) :
       utilisateur.anonymise -> client_nom et client_email remplacés pour toutes les lignes de ce client_id.
-    Aucune route /internal/* (seule /health, pour Docker, non exposée). Aucun événement émis. /api/admin/dashboard (même service) est décrit avec la tâche C8.
+    Aucune route /internal/* (seule /health, pour Docker, non exposée). Aucun événement émis.
+    Dépendances de /api/admin/dashboard : GET /internal/stats de catalogue, de commandes et d'identite (en-tête X-Service-Token,
+    appelés en parallèle, 3 s maximum chacun). Si un des trois échoue : 503, rien n'est inventé ni mis en cache.
 paths:
   /api/admin/finances:
     get:
@@ -42,3 +44,17 @@ paths:
             en_attente = non payée, commande En attente ; refuse = commandes Refusee ; panier_moyen = encaisse / nb_payes (0 si aucun), arrondi à 2.
         "401": { description: "Veuillez vous connecter pour continuer." }
         "403": { description: "Accès refusé : cette page n'est pas disponible avec votre compte." }
+  /api/admin/dashboard:
+    get:
+      summary: Tableau de bord de /admin (admin). Même forme que le projet actuel (AdminController::dashboard).
+      responses:
+        "200":
+          description: >
+            {products:{total, rupture, faible, unites}  (catalogue /internal/stats),
+             orders:{"En attente": n, "Acceptee": n, ...} (objet par statut ; {} si aucune commande) et orders_total (= commandes /internal/stats : par_statut, total),
+             roles:{client: n, responsable_produits: n, ...} (objet ; {} si aucun) et users_total (= identite /internal/stats : roles, total, sans les admins),
+             finance: le même résumé que /api/admin/finances (summary)}.
+            Les chiffres sont ceux des services propriétaires, lus au moment de l'appel.
+        "401": { description: "Veuillez vous connecter pour continuer." }
+        "403": { description: "Accès refusé : cette page n'est pas disponible avec votre compte." }
+        "503": { description: "{message: 'Statistiques indisponibles. Réessayez dans un instant.'} : catalogue, commandes ou identite ne répond pas en 3 s." }
