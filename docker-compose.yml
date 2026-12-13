@@ -1,0 +1,111 @@
+# QUEEN Cosmetics - microservices (propriétaire : C)
+# Démarrage : copier .env.example en .env, remplir les mots de passe, puis `docker compose up -d`.
+#
+# C1 : socle (PostgreSQL, Redis, Gateway). Chaque service Laravel est ajouté ici
+#      quand il existe (à partir de C2), sur le modèle commenté en bas du fichier.
+
+name: queen
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant dans .env}
+      POSTGRES_DB: postgres
+      # Un mot de passe par service : chaque service n'a accès qu'à SA base.
+      DB_PASSWORD_IDENTITE: ${DB_PASSWORD_IDENTITE:?DB_PASSWORD_IDENTITE manquant dans .env}
+      DB_PASSWORD_CATALOGUE: ${DB_PASSWORD_CATALOGUE:?DB_PASSWORD_CATALOGUE manquant dans .env}
+      DB_PASSWORD_PACKS: ${DB_PASSWORD_PACKS:?DB_PASSWORD_PACKS manquant dans .env}
+      DB_PASSWORD_COMMANDES: ${DB_PASSWORD_COMMANDES:?DB_PASSWORD_COMMANDES manquant dans .env}
+      DB_PASSWORD_FINANCES: ${DB_PASSWORD_FINANCES:?DB_PASSWORD_FINANCES manquant dans .env}
+      DB_PASSWORD_AVIS: ${DB_PASSWORD_AVIS:?DB_PASSWORD_AVIS manquant dans .env}
+      DB_PASSWORD_FAVORIS: ${DB_PASSWORD_FAVORIS:?DB_PASSWORD_FAVORIS manquant dans .env}
+      DB_PASSWORD_CONTENU: ${DB_PASSWORD_CONTENU:?DB_PASSWORD_CONTENU manquant dans .env}
+    configs:
+      - source: postgres_bases
+        target: /docker-entrypoint-initdb.d/01-bases.sh
+        mode: 0755
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    # Pas de port publié : interne (5432).
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?REDIS_PASSWORD manquant dans .env}"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    # Pas de port publié : interne (6379).
+
+  gateway:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./gateway/nginx.conf:/etc/nginx/nginx.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8000/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  # ---- Modèle pour un service (à partir de C2) ----
+  # identite:
+  #   build: ./services/identite
+  #   restart: unless-stopped
+  #   environment:
+  #     APP_KEY: ${APP_KEY_IDENTITE}
+  #     APP_URL: ${APP_URL}
+  #     DB_HOST: postgres
+  #     DB_DATABASE: queen_identite
+  #     DB_USERNAME: queen_identite
+  #     DB_PASSWORD: ${DB_PASSWORD_IDENTITE}
+  #     REDIS_HOST: redis
+  #     REDIS_PASSWORD: ${REDIS_PASSWORD}
+  #     SERVICE_TOKEN: ${SERVICE_TOKEN}
+  #   depends_on:
+  #     postgres: { condition: service_healthy }
+  #     redis: { condition: service_healthy }
+  #   # Port interne 8001, non publié.
+
+configs:
+  # Exécuté une seule fois, au premier démarrage (volume pgdata vide).
+  # Pour chaque service : un rôle, sa base et sa base de test (PHPUnit).
+  # Les tables ne sont PAS créées ici : chaque service les crée par ses migrations
+  # (blocs de docs/postgresql-microservices.sql).
+  postgres_bases:
+    content: |
+      #!/bin/sh
+      set -e
+      for svc in identite catalogue packs commandes finances avis favoris contenu; do
+        mdp="$$(printenv "DB_PASSWORD_$$(echo "$$svc" | tr '[:lower:]' '[:upper:]')")"
+        role="queen_$$svc"
+        echo "QUEEN : rôle $$role, bases $$role et $${role}_test"
+        psql -v ON_ERROR_STOP=1 -U "$$POSTGRES_USER" -d postgres \
+             -v role="$$role" -v test="$${role}_test" -v mdp="$$mdp" <<'SQL'
+      CREATE ROLE :"role" LOGIN PASSWORD :'mdp';
+      CREATE DATABASE :"role" OWNER :"role" ENCODING 'UTF8' TEMPLATE template0;
+      CREATE DATABASE :"test" OWNER :"role" ENCODING 'UTF8' TEMPLATE template0;
+      REVOKE ALL ON DATABASE :"role" FROM PUBLIC;
+      REVOKE ALL ON DATABASE :"test" FROM PUBLIC;
+      SQL
+      done
+
+volumes:
+  pgdata:
+  redisdata:
