@@ -69,6 +69,23 @@ class ReservationTest extends TestCase
         $this->assertSame(1, $this->stock($p));
     }
 
+    // commandes kat7rrer mn b3d échec, w client kay3awd b nafs l'Idempotency-Key
+    public function test_a_released_or_expired_reference_reserves_again(): void
+    {
+        $p = $this->product(['quantite_stock' => 3]);
+        $ref = (string) Str::uuid();
+
+        $this->reserver($ref, [$this->ligne($p, 2)])->assertCreated();
+        $this->commeService()->deleteJson("/internal/stock/reservations/$ref")->assertNoContent();
+        $this->reserver($ref, [$this->ligne($p, 1)])->assertCreated();
+        $this->assertSame(2, $this->stock($p));
+
+        $this->expirer($ref);   // la boucle n'est pas encore passée
+        $this->reserver($ref, [$this->ligne($p, 2)])->assertCreated();
+        $this->assertSame(1, $this->stock($p));
+        $this->commeService()->postJson("/internal/stock/reservations/$ref/confirm")->assertNoContent();
+    }
+
     public function test_repeated_lines_are_added_up(): void
     {
         $p = $this->product(['quantite_stock' => 3]);
