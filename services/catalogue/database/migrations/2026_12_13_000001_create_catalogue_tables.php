@@ -4,13 +4,17 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
 /** Bloc « queen_catalogue » de docs/postgresql-microservices.sql, recopié tel quel. */
+// Migration : katsawb les tables f la base mli kandirou "php artisan migrate".
+// up() = sawb, down() = msa7.
 return new class extends Migration
 {
     public function up(): void
     {
         DB::unprepared(<<<'SQL'
+-- pg_trgm : extension dyal PostgreSQL bach l'recherche f smiya tkoun serb3a
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
+-- Table principale dyal les produits
 CREATE TABLE produits (
     id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     nom            varchar(100)  NOT NULL,
@@ -35,6 +39,7 @@ CREATE INDEX ON produits (note_moyenne DESC, nb_avis DESC, id DESC) WHERE suppri
 CREATE INDEX ON produits USING gin (nom gin_trgm_ops);
 CREATE INDEX ON produits USING gin (marque gin_trgm_ops);
 
+-- Les variantes. ON DELETE CASCADE : ila tmsa7 produit b merra, variantes kaymchiw m3ah
 CREATE TABLE variantes_produits (
     id              bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     produit_id      bigint  NOT NULL REFERENCES produits(id) ON DELETE CASCADE,
@@ -49,6 +54,7 @@ CREATE TABLE variantes_produits (
 );
 CREATE INDEX ON variantes_produits (produit_id);
 
+-- Les images dyal galerie
 CREATE TABLE images_produits (
     id              bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     produit_id      bigint       NOT NULL REFERENCES produits(id) ON DELETE CASCADE,
@@ -60,6 +66,7 @@ CREATE INDEX ON images_produits (produit_id, ordre_affichage);
 CREATE UNIQUE INDEX une_image_principale ON images_produits (produit_id) WHERE est_principale;
 
 -- Stock reserve pour une commande : permet d'annuler si la commande echoue (saga)
+-- Stock li m7jouz l commande (ghadi nst3mlouh f B6). Kaysali mn b3d 10 d9ay9
 CREATE TABLE reservations_stock (
     id                 bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     commande_reference uuid        NOT NULL,
@@ -73,6 +80,7 @@ CREATE TABLE reservations_stock (
 CREATE INDEX ON reservations_stock (commande_reference);
 CREATE INDEX ON reservations_stock (expire_le) WHERE statut = 'active';
 
+-- Outbox : événements li khasshom ytsiftou l les services lokhrin (B3)
 CREATE TABLE evenements_sortants (
     id        uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
     type      text        NOT NULL,          -- produit.modifie, produit.supprime
@@ -81,6 +89,7 @@ CREATE TABLE evenements_sortants (
     publie_le timestamptz
 );
 CREATE INDEX ON evenements_sortants (cree_le) WHERE publie_le IS NULL;
+-- Les événements li deja tkhdmou, bach ma ytkhdmouch jouj mrat (B9)
 CREATE TABLE evenements_traites (event_id uuid PRIMARY KEY, traite_le timestamptz NOT NULL DEFAULT now());
 
 SQL);
