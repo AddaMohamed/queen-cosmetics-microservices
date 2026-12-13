@@ -9,3 +9,4 @@ node_modules/
 .phpunit.result.cache
 Thumbs.db
 .DS_Store
+sauvegardes/
