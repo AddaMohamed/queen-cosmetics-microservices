@@ -11,6 +11,11 @@ Panier, commandes, suivi des statuts. Routes : `contracts/openapi/commandes.yaml
 
 Un échec après la réservation la libère. Si le service s'arrête au milieu, elle expire seule après 10 minutes.
 
+## Événements
+
+Publie `commande.*` ; `catalogue` rend le stock sur `commande.refusee`.
+Reçoit `utilisateur.anonymise` : nom et e-mail remplacés sur les commandes (l'adresse de livraison reste).
+
 ## Variables
 
 `IDENTITE_URL`, `CATALOGUE_URL`, `PACKS_URL`, `APP_URL` (adresse de la Gateway, pour les images).
@@ -19,7 +24,6 @@ Un échec après la réservation la libère. Si le service s'arrête au milieu, 
 
 - **C, `docker-compose.yml`** : ajouter ce service sur le modèle des autres, avec `PORT: 8006`, `DB_*` de
   `queen_commandes` et les trois adresses ci-dessus.
-- **B9** : `catalogue` doit écouter `commande.refusee`. Jusque-là, refuser une commande ne rend pas le stock.
 - **B8** : le frontend doit envoyer `Idempotency-Key` et en changer quand le panier change.
 
 ## Tests

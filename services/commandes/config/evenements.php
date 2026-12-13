@@ -17,6 +17,7 @@ return [
     // Émetteur => [type => classe qui implémente App\Evenements\Gestionnaire]
     // Exemple : 'catalogue' => ['produit.supprime' => \App\Evenements\Gestionnaires\ProduitSupprime::class],
     'abonnements' => [
+        'identite' => ['utilisateur.anonymise' => \App\Evenements\Gestionnaires\UtilisateurAnonymise::class],
     ],
 
     // Un message lu mais non acquitté depuis ce délai (ms) est repris (service redémarré en plein traitement).
