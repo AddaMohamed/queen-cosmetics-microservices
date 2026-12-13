@@ -4,6 +4,8 @@ namespace Tests;
 
 use App\Models\Product;
 
+// Aide l les tests : kaysawb produit b qiyam par défaut.
+// Mital : $this->product(['prix' => 200]) kaybdl ghir taman.
 trait CreatesProducts
 {
     protected function product(array $attrs = []): Product
