@@ -1,0 +1,44 @@
+openapi: 3.0.3
+info:
+  title: QUEEN Finances
+  version: "1"
+  description: |
+    Paiements à la livraison et chiffres d'encaissement de la page /admin/finances.
+    Mêmes champs et mêmes calculs que le projet actuel (FinanceService) : le frontend ne change pas.
+    Réservé au rôle admin (X-User-Role=admin, posé par la Gateway ; sinon 401/403).
+    Base : queen_finances. Une ligne par commande, copiée depuis les événements (aucun appel à commandes) :
+    commande_id, reference, client_id, client_nom, client_email, montant (= total), methode « Livraison »,
+    statut de la commande, statut du paiement (« Non paye » / « Paye »), date_commande.
+    Événements reçus (flux queen.commandes, groupe finances) :
+      commande.creee   -> ligne créée, paiement « Non paye » (même commande_id deux fois = rien ne change) ;
+      commande.acceptee -> statut « Acceptee » (depuis « En attente ») ;
+      commande.refusee  -> statut « Refusee » (depuis « En attente » ou « Acceptee ») ;
+      commande.livree   -> statut « Livree » (depuis « Acceptee ») et paiement « Paye ».
+      Un changement qui ne suit pas ces transitions, ou pour une commande inconnue, est ignoré et journalisé.
+    Événement reçu (flux queen.identite) :
+      utilisateur.anonymise -> client_nom et client_email remplacés pour toutes les lignes de ce client_id.
+    Aucune route /internal/* (seule /health, pour Docker, non exposée). Aucun événement émis. /api/admin/dashboard (même service) est décrit avec la tâche C8.
+paths:
+  /api/admin/finances:
+    get:
+      summary: Résumé, 14 derniers jours et liste des paiements (admin).
+      parameters:
+        - name: filter
+          in: query
+          required: false
+          description: |
+            « paye » = paiements « Paye » ; « encaisser » = non payés dont la commande est « Acceptee » ou « En attente ».
+            Toute autre valeur (ou absent) = tous, et la réponse renvoie filter: "" (comme aujourd'hui, pas de 422).
+          schema: { type: string }
+      responses:
+        "200":
+          description: >
+            {summary:{encaisse, mois, a_encaisser, en_attente, refuse, nb_payes, panier_moyen},
+             days:[{day (AAAA-MM-JJ), amount, count}] x14 du plus ancien à aujourd'hui (UTC), paiements « Paye » par date_commande,
+             payments:[{id, order_id, amount, method, payment_status, order_status, date (ISO 8601), client:{name, email}}]
+               triés par date_commande puis id décroissants,
+             filter: "" | "paye" | "encaisser"}.
+            encaisse = somme payée ; mois = payée depuis le 1er du mois (date_commande) ; a_encaisser = non payée, commande Acceptee ;
+            en_attente = non payée, commande En attente ; refuse = commandes Refusee ; panier_moyen = encaisse / nb_payes (0 si aucun), arrondi à 2.
+        "401": { description: "Veuillez vous connecter pour continuer." }
+        "403": { description: "Accès refusé : cette page n'est pas disponible avec votre compte." }
