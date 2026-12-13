@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true">
+    <testsuites>
+        <testsuite name="Feature">
+            <directory>tests/Feature</directory>
+        </testsuite>
+    </testsuites>
+    <php>
+        <env name="APP_ENV" value="testing"/>
+        <env name="APP_URL" value="http://localhost:8000"/>
+        <env name="CACHE_STORE" value="array"/>
+        <env name="SESSION_DRIVER" value="array"/>
+        <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="LOG_CHANNEL" value="null"/>
+        <!-- PostgreSQL obligatoire : DB_HOST / DB_PORT / DB_PASSWORD peuvent être fixés dans l'environnement -->
+        <env name="DB_CONNECTION" value="pgsql"/>
+        <env name="DB_DATABASE" value="queen_avis_test"/>
+        <env name="SERVICE_TOKEN" value="test-token"/>
+        <env name="CATALOGUE_URL" value="http://catalogue.test"/>
+        <env name="IDENTITE_URL" value="http://identite.test"/>
+    </php>
+</phpunit>
