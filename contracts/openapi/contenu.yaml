@@ -1,0 +1,102 @@
+openapi: 3.0.3
+info:
+  title: QUEEN Contenu
+  version: "1"
+  description: |
+    Vitrine du site : publicités, barres du haut (avantages, annonce promo, marque), liens Service, apparence (thème) et logo.
+    Mêmes routes, mêmes champs et mêmes messages que le projet actuel (le frontend ne change pas).
+    Lecture publique ; modification réservée au rôle admin (X-User-Role=admin, posé par la Gateway ; sinon 403).
+    Base : queen_contenu. Les images passent par medias (POST/DELETE /internal/medias) ; seul le nom du fichier est gardé.
+    Dépendances : catalogue GET /internal/products?ids= (vérifier le produit d'une publicité, 3 s max, sinon 503).
+    Événements reçus (flux queen.catalogue) : produit.modifie -> produit_nom mis à jour ;
+    produit.supprime (suppression définitive) -> produit_id et produit_nom vidés (comme ON DELETE SET NULL aujourd'hui).
+    Aucun événement émis. Voir « Manque » dans contracts/events-B.md : l'effet d'une réduction de publicité sur le prix du produit
+    n'est PAS fourni par ce contrat tant que l'équipe n'a pas décidé de l'événement publicite.reduction_changee.
+paths:
+  /api/advertisements:
+    get:
+      summary: "Publicités (public), la plus récente d'abord."
+      responses:
+        "200":
+          description: "Liste JSON (sans enveloppe data, comme le projet actuel) : [{id, title, reduction (0-90), image_url|null, product_id|null, product_name|null}]"
+  /api/top-bars:
+    get:
+      summary: Barres du haut (public). Seuls les éléments actifs ; promo = la plus récente active dont les dates incluent maintenant.
+      responses:
+        "200":
+          description: >
+            {usps:[{id, icon, text, link, order, active}] triés par order puis id,
+             promo:{id, text, link, background, color, starts_at, ends_at, active}|null,
+             brand:{name, background, color, active}|null}
+  /api/service-links:
+    get:
+      summary: Liens Service (public).
+      responses: { "200": { description: "{whatsapp, facebook, instagram, twitter, gmail} (null si vide)" } }
+  /api/theme:
+    get:
+      summary: Apparence (public). Valeurs d'origine tant que l'admin n'a rien changé.
+      responses:
+        "200":
+          description: >
+            {nav_bg, nav_text, footer_bg, footer_text, page_bg, accent, card_bg, badge_promo, badge_out (#RRGGBB),
+             price_color (#RRGGBB|null), button_style (round|square|pill), site_width (narrow|normal|wide),
+             banner_height (compact|normal|tall), font_heading, font_body (lora|playfair-display|cormorant-garamond|poppins|montserrat|inter|raleway|dm-sans),
+             card_radius (0-24), card_shadow (none|soft|strong), card_border (bool), logo_url|null}
+  /api/admin/advertisements:
+    post:
+      summary: |
+        Admin, multipart : titre (requis, 100), reduction (0-90, défaut 0), produit_id (optionnel, produit connu du catalogue et non supprimé),
+        image (optionnelle ; JPG/PNG/WEBP/GIF, 3 Mo, 6000 px). Un produit lié exige reduction > 0.
+      responses:
+        "201": { description: "{message: 'Publicité « X » ajoutée : elle défile déjà sur l'accueil.', advertisement:{...}}" }
+        "401": { description: non connecté }
+        "403": { description: pas admin }
+        "422": { description: "{message, errors} : messages du projet actuel ; 'Produit introuvable.'" }
+        "503": { description: catalogue ou medias indisponible }
+  /api/admin/advertisements/{id}:
+    post:
+      summary: "Admin, multipart (même champs ; sans image, l'image reste). 200 {message, advertisement}."
+      responses: { "200": { description: ok }, "401": {description: non connecté}, "403": {description: pas admin}, "404": {description: "Élément introuvable."}, "422": {description: invalide}, "503": {description: service indisponible} }
+    delete:
+      summary: Admin. L'image est supprimée dans medias.
+      responses: { "200": { description: "{message: 'Publicité « X » supprimée.'}" }, "401": {description: non connecté}, "403": {description: pas admin}, "404": {description: "Élément introuvable."} }
+  /api/admin/top-bars:
+    get:
+      summary: Admin. Tout, actif ou non.
+      responses: { "200": { description: "{usps:[...], promos:[...], header:{name, background, color, active}}" }, "401": {description: non connecté}, "403": {description: pas admin} }
+  /api/admin/usps:
+    post:
+      summary: "Admin. {icone (truck|check|mail|gift|star|shield|null), texte (requis, 255), lien (/chemin ou http(s)://), ordre_affichage (0-999), est_actif (requis)}"
+      responses: { "201": { description: "{message, usp}" }, "422": {description: invalide} }
+  /api/admin/usps/{id}:
+    put: { responses: { "200": { description: "{message, usp}" }, "404": {description: "Élément introuvable."}, "422": {description: invalide} } }
+    delete: { responses: { "200": { description: "{message}" }, "404": {description: "Élément introuvable."} } }
+  /api/admin/promos:
+    post:
+      summary: "Admin. {texte, lien, couleur_fond, couleur_texte (#RRGGBB), date_debut, date_fin (date_fin après date_debut), est_actif}"
+      responses: { "201": { description: "{message, promo}" }, "422": {description: invalide} }
+  /api/admin/promos/{id}:
+    put: { responses: { "200": { description: "{message, promo}" }, "404": {description: "Élément introuvable."}, "422": {description: invalide} } }
+    delete: { responses: { "200": { description: "{message}" }, "404": {description: "Élément introuvable."} } }
+  /api/admin/header:
+    put:
+      summary: "Admin. {nom_marque (150), couleur_fond, couleur_texte, est_actif} tous requis."
+      responses: { "200": { description: "{message, header}" }, "422": {description: invalide} }
+  /api/admin/service-links:
+    put:
+      summary: "Admin. whatsapp, facebook, instagram, twitter (https://..., 255) ; gmail (e-mail, 150). Tous optionnels."
+      responses: { "200": { description: "{message, links}" }, "422": {description: invalide} }
+  /api/admin/theme:
+    put:
+      summary: "Admin. Les clés envoyées remplacent les anciennes, les autres gardent leur valeur. Valeurs fermées (voir GET /api/theme)."
+      responses: { "200": { description: "{message, theme}" }, "422": {description: "Couleur invalide : utilisez le format #RRGGBB. | Choix invalide. | Valeur hors limites."} }
+    delete:
+      summary: Retour à l'apparence d'origine (le logo envoyé est supprimé dans medias).
+      responses: { "200": { description: "{message, theme}" } }
+  /api/admin/theme/logo:
+    post:
+      summary: "Admin, multipart : logo (JPG/PNG/WEBP, 2 Mo, 4000 px ; plus strict que medias)."
+      responses: { "200": { description: "{message: 'Logo enregistré.', theme}" }, "422": {description: "Logo invalide : JPG, PNG ou WEBP, 2 Mo et 4000 px maximum."}, "503": {description: medias indisponible} }
+    delete:
+      summary: Retour au logo d'origine.
+      responses: { "200": { description: "{message, theme}" } }
