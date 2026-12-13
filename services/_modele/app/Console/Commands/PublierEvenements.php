@@ -61,7 +61,7 @@ class PublierEvenements extends Command
                 ];
 
                 $redis->xAdd($flux, '*', [
-                    'evenement' => json_encode($enveloppe, JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION | JSON_THROW_ON_ERROR),
+                    'event' => json_encode($enveloppe, JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION | JSON_THROW_ON_ERROR),
                 ]);
             }
 

@@ -99,7 +99,7 @@ class ConsommerEvenements extends Command
 
     public function traiter($redis, string $flux, string $idMessage, array $champs, array $types): void
     {
-        $evenement = json_decode($champs['evenement'] ?? '', true);
+        $evenement = json_decode($champs['event'] ?? '', true);
 
         if (! is_array($evenement) || ! Str::isUuid($evenement['id'] ?? null) || ! is_string($evenement['type'] ?? null)) {
             // Message illisible : le garder bloquerait le flux pour toujours.

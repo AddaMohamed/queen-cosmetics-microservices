@@ -57,13 +57,38 @@ services:
     restart: unless-stopped
     ports:
       - "8000:8000"
+    environment:
+      # Remplacés dans nginx.conf au démarrage (seulement ces deux variables).
+      NGINX_ENVSUBST_FILTER: "^(SERVICE_TOKEN|FRONTEND_URL)$$"
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?SERVICE_TOKEN manquant dans .env}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
     volumes:
-      - ./gateway/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./gateway/nginx.conf:/etc/nginx/templates/default.conf.template:ro
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8000/health || exit 1"]
       interval: 10s
       timeout: 3s
       retries: 10
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    environment:
+      # Adresse de la Gateway vue par le NAVIGATEUR (intégrée au `next build`, fait au démarrage).
+      NEXT_PUBLIC_API_URL: ${APP_URL:-http://localhost:8000}
+      # Adresse de la Gateway vue par le SERVEUR Next.js (dans Docker).
+      API_INTERNAL_URL: http://gateway:8000
+    # Le build lit /api/theme : tant que `contenu` ne répond pas, le conteneur redémarre.
+    ports:
+      - "3000:3000"
+    depends_on:
+      gateway: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:3000/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 180s
 
   # ---- Squelette services/_modele (C2) ----
   # Lancé seulement à la demande :

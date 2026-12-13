@@ -67,7 +67,7 @@ class EvenementsTest extends TestCase
         $messages = $this->redis()->xRange($this->prefixe.'modele', '-', '+');
         $this->assertCount(1, $messages);
 
-        $evenement = json_decode(array_values($messages)[0]['evenement'], true);
+        $evenement = json_decode(array_values($messages)[0]['event'], true);
         $this->assertTrue(Str::isUuid($evenement['id']));
         $this->assertSame('modele.teste', $evenement['type']);
         $this->assertSame(1, $evenement['version']);
@@ -95,10 +95,10 @@ class EvenementsTest extends TestCase
     {
         $flux = $this->prefixe.'catalogue';
         $id = (string) Str::uuid();
-        $this->redis()->xAdd($flux, '*', ['evenement' => $this->enveloppe(id: $id)]);
-        $this->redis()->xAdd($flux, '*', ['evenement' => $this->enveloppe(id: $id)]);           // doublon
-        $this->redis()->xAdd($flux, '*', ['evenement' => $this->enveloppe('produit.modifie')]); // pas abonné
-        $this->redis()->xAdd($flux, '*', ['evenement' => '{pas du json']);                     // illisible
+        $this->redis()->xAdd($flux, '*', ['event' => $this->enveloppe(id: $id)]);
+        $this->redis()->xAdd($flux, '*', ['event' => $this->enveloppe(id: $id)]);           // doublon
+        $this->redis()->xAdd($flux, '*', ['event' => $this->enveloppe('produit.modifie')]); // pas abonné
+        $this->redis()->xAdd($flux, '*', ['event' => '{pas du json']);                     // illisible
 
         $this->artisan('evenements:consommer', ['--once' => true])->assertSuccessful();
 
@@ -111,7 +111,7 @@ class EvenementsTest extends TestCase
     {
         $flux = $this->prefixe.'catalogue';
         $id = (string) Str::uuid();
-        $this->redis()->xAdd($flux, '*', ['evenement' => $this->enveloppe(id: $id)]);
+        $this->redis()->xAdd($flux, '*', ['event' => $this->enveloppe(id: $id)]);
 
         GestionnaireDeTest::$echouer = true;
         $this->artisan('evenements:consommer', ['--once' => true])->assertSuccessful();
