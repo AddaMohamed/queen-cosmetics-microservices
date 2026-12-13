@@ -25,6 +25,15 @@ return Application::configure(basePath: dirname(__DIR__))
             'service.token' => JetonService::class,
         ]);
         $middleware->append(SecurityHeaders::class);
+
+        // Le service n'est joignable que par la Gateway (réseau Docker interne), qui ÉCRASE X-Forwarded-For
+        // avec l'IP du client : sans cela, $request->ip() serait celle de la Gateway et les limites
+        // « par IP » (throttle, 429) seraient partagées par tous les utilisateurs.
+        $middleware->trustProxies(
+            at: '*',
+            headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_HOST
+                | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO,
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Un service ne répond qu'en JSON (format d'erreur Laravel, messages du projet actuel).
