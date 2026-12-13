@@ -10,7 +10,7 @@ export default function AdminReportsPage() {
   const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
-    api.get('/admin/reports').then(({ data }) => setRows(data)).catch((e) => setLoadError(errorMessage(e)));
+    api.get('/admin/reports').then(({ data }) => { setRows(data); setLoadError(''); }).catch((e) => setLoadError(errorMessage(e)));
   }, []);
 
   return (

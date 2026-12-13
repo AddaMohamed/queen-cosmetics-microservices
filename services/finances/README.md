@@ -9,14 +9,19 @@ que `FinanceService` du projet actuel (le frontend ne change pas).
 | Route | Rôle | Réponse |
 |---|---|---|
 | `GET /api/admin/finances?filter=` | admin | `{summary, days (14), payments, filter}` ; `filter` = `paye`, `encaisser` ou rien |
+| `GET /api/admin/dashboard` | admin | `{products, orders, orders_total, roles, users_total, finance}` ; 503 si catalogue, commandes ou identite ne répond pas en 3 s |
 | `GET /health` | (Docker) | base et Redis ; non exposée par la Gateway |
 
-Aucune route `/internal/*`. `/api/admin/dashboard` (même service) arrive avec C8.
+Aucune route `/internal/*`.
+
+Le tableau de bord (C8) lit `GET /internal/stats` de `catalogue`, `commandes` et `identite` (en parallèle, `X-Service-Token`, 3 s
+maximum chacun) et y ajoute le résumé des finances : les chiffres sont ceux des services propriétaires, rien n'est copié ni mis en cache.
+`finances` ne lit jamais leurs bases.
 
 ## Données
 
 Table `paiements` de `docs/postgresql-microservices.sql` : une ligne par commande, copiée depuis les événements.
-`finances` n'appelle aucun service et ne lit jamais la base de `commandes` ni d'`identite`.
+Pour les paiements, `finances` n'appelle aucun service et ne lit jamais la base de `commandes` ni d'`identite`.
 
 | Événement reçu | Effet |
 |---|---|

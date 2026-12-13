@@ -9,11 +9,24 @@ import { money } from '@/lib/format';
 export default function AdminDashboard() {
   const [d, setD] = useState(null);
   const [loadError, setLoadError] = useState('');
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    api.get('/admin/dashboard').then(({ data }) => setD(data)).catch((e) => setLoadError(errorMessage(e)));
-  }, []);
+    api.get('/admin/dashboard')
+      .then(({ data }) => { setD(data); setLoadError(''); })
+      .catch((e) => setLoadError(errorMessage(e)));
+  }, [attempt]);
 
+  // Un des services (catalogue, commandes, identite) ne répond pas : message clair du serveur (503) et bouton pour réessayer.
+  if (!d && loadError) {
+    return (
+      <>
+        <PageHead title="Tableau de bord" />
+        <FormError message={loadError} />
+        <button type="button" className="btn-ghost" onClick={() => { setLoadError(''); setAttempt((n) => n + 1); }}>Réessayer</button>
+      </>
+    );
+  }
   if (!d) return <p className="loading-line">Chargement…</p>;
   const o = d.orders || {};
   return (
