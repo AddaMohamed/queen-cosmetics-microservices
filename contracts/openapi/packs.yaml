@@ -1,0 +1,30 @@
+openapi: 3.0.3
+info:
+  title: QUEEN Packs
+  version: "1"
+  description: |
+    Brouillon écrit à partir du projet actuel. « PROPOSITION » = à approuver avant fusion.
+    Dépend de GET /internal/products (catalogue). Si catalogue ne répond pas en 3 s : 503.
+paths:
+  /api/packs:
+    get:
+      summary: "Public, packs actifs. Pack = {id,name,description,image_url,price,value,background,color,button,active,stock,products[]}"
+      responses: { "200": { description: "Pack[]" }, "503": { description: catalogue indisponible } }
+  /api/packs/{pack}:
+    get: { responses: { "200": { description: Pack }, "404": { description: absent ou désactivé } } }
+  /api/manage/packs:
+    get:
+      summary: responsable_produits, admin. Tous les packs.
+      responses: { "200": { description: "Pack[]" }, "403": { description: rôle } }
+    post:
+      summary: "responsable_produits, admin. multipart : nom, description, prix_promo, couleur_fond, couleur_texte, texte_bouton, est_actif, image, products (JSON [{id,quantite}])"
+      responses: { "201": { description: "{ message, id }" }, "403": { description: rôle }, "422": { description: invalide } }
+  /api/manage/packs/{pack}:
+    post: { responses: { "200": { description: "{ message }" }, "422": { description: invalide } } }
+    delete: { responses: { "200": { description: "{ message }" } } }
+  /internal/packs:
+    get:
+      summary: ids=1,2
+      responses:
+        "200":
+          description: "[{id, nom, prix_promo, est_actif, image (PROPOSITION), produits:[{produit_id, quantite}]}]"
