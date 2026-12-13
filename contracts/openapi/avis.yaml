@@ -1,0 +1,25 @@
+openapi: 3.0.3
+info:
+  title: QUEEN Avis et réclamations
+  version: "1"
+  description: |
+    Rôles lus dans X-User-Id / X-User-Role (Gateway).
+    Dépend de GET /internal/products (catalogue) et GET /internal/users/{id} (identite) ; sans réponse en 3 s : 503.
+    Publie sur queen.avis : avis.note_changee {produit_id, note_moyenne, nb_avis}.
+    Écoute (groupe « avis ») : utilisateur.*, produit.modifie, produit.supprime (champ Redis « event »).
+paths:
+  /api/products/{product}/reviews:
+    get: { summary: "Public. Avis approuvés (50) : [{id, author, author_image, rating, comment, date}]" }
+    post: { summary: "client. {note 1-5, commentaire?} -> 201 {message} ; 404, 422, 503" }
+  /api/products/{product}/reviews/mine:
+    get: { summary: "client. {rating, comment, approved, date} ou 204" }
+    delete: { summary: "client. {message} ; 404" }
+  /api/reports:
+    post: { summary: "client. {sujet, message} -> 201 {message} ; 422, 429 (5 par minute), 503" }
+  /api/admin/reports:
+    get: { summary: "admin. [{id, author, email, subject, message, date}]" }
+  /api/admin/reviews:
+    get: { summary: "admin. [{id, product, author, email, rating, comment, date, approved}]" }
+  /api/admin/reviews/{review}:
+    patch: { summary: "admin. {approved} -> {message} ; 404, 422" }
+    delete: { summary: "admin. {message} ; 404" }
