@@ -18,7 +18,7 @@ paths:
       summary: "Publicités (public), la plus récente d'abord."
       responses:
         "200":
-          description: "{data:[{id, title, reduction (0-90), image_url|null, product_id|null, product_name|null}]}"
+          description: "Liste JSON (sans enveloppe data, comme le projet actuel) : [{id, title, reduction (0-90), image_url|null, product_id|null, product_name|null}]"
   /api/top-bars:
     get:
       summary: Barres du haut (public). Seuls les éléments actifs ; promo = la plus récente active dont les dates incluent maintenant.
