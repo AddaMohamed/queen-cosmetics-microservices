@@ -22,7 +22,7 @@ export default function CheckoutPage() {
 function Checkout() {
   const router = useRouter();
   const user = useAuthStore((s) => s.user);
-  const { items, payload, clear, syncFromServer } = useCartStore();
+  const { items, payload, clear, syncFromServer, keyFor } = useCartStore();
   const [form, setForm] = useState({ nom: user?.name || '', telephone: '', ville: '', adresse: '', majeur: false });
   const order = useSubmit();
   const { errors, busy: sending, setError: setCheckError } = order;
@@ -52,7 +52,8 @@ function Checkout() {
       order.setErrors({ majeur: 'Vous devez confirmer avoir 18 ans ou plus pour passer commande.' });
       return;
     }
-    order.run(() => api.post('/orders', { ...form, items: payload() }), () => {
+    const headers = { 'Idempotency-Key': keyFor(user?.id) }; // renvoi = même commande
+    order.run(() => api.post('/orders', { ...form, items: payload() }, { headers }), () => {
       clear();
       router.push('/profile/orders');
     });
