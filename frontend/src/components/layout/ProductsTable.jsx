@@ -12,6 +12,7 @@ import ProductStats from './products-table/ProductStats';
 /** Tableau des produits + stats. onEdit absent = lecture seule (admin) */
 export default function ProductsTable({ onEdit, reloadKey = 0, onLoaded }) {
   const [data, setData] = useState(null);
+  const [failed, setFailed] = useState(false);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [tick, setTick] = useState(0);
   const [ask, setAsk] = useState(null);
@@ -33,7 +34,11 @@ export default function ProductsTable({ onEdit, reloadKey = 0, onLoaded }) {
         setData(data);
         onLoadedRef.current?.(data);
       })
-      .catch((e) => setLoadError(errorMessage(e)));
+      .catch((e) => {
+        if (!alive) return;
+        setFailed(true);
+        setLoadError(errorMessage(e));
+      });
     return () => {
       alive = false;
     };
@@ -44,6 +49,12 @@ export default function ProductsTable({ onEdit, reloadKey = 0, onLoaded }) {
   const cats = useMemo(() => uniqSorted(inView.map((p) => p.category)), [inView]);
   const subs = useMemo(() => uniqSorted(inView.filter((p) => p.category === filters.cat).map((p) => p.sub_category)), [inView, filters.cat]);
   const list = useMemo(() => filterProducts(inView, filters), [inView, filters]);
+
+  function retry() {
+    setFailed(false);
+    setLoadError('');
+    setTick((t) => t + 1);
+  }
 
   async function confirm() {
     await req.run(() => ACTIONS[ask.kind].run(ask.p), () => setTick((t) => t + 1));
@@ -61,7 +72,8 @@ export default function ProductsTable({ onEdit, reloadKey = 0, onLoaded }) {
             <tr><th>Produit</th><th>Catégorie</th><th className="num">Prix</th><th className="num">Promo</th><th className="num">Stock</th><th>État</th>{onEdit && <th className="right">Action</th>}</tr>
           </thead>
           <tbody>
-            {!data && <tr><td colSpan={7} className="empty-row">Chargement…</td></tr>}
+            {!data && !failed && <tr><td colSpan={7} className="empty-row">Chargement…</td></tr>}
+            {!data && failed && <tr><td colSpan={7} className="empty-row"><button type="button" className="btn-ghost" onClick={retry}>Réessayer</button></td></tr>}
             {data && list.length === 0 && <tr><td colSpan={7} className="empty-row">{filters.view === 'trash' ? 'Aucun produit supprimé.' : 'Aucun produit.'}</td></tr>}
             {list.map((p) => <ProductRow key={p.id} product={p} onEdit={onEdit} onAsk={(kind, product) => setAsk({ kind, p: product })} />)}
           </tbody>
