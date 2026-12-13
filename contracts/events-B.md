@@ -1,6 +1,6 @@
 # Événements côté B (à intégrer dans `contracts/events.md`, fichier commun)
 
-Enveloppe : `{"id","type","version":1,"occurred_at","data"}`. Flux `queen.<émetteur>`, champ Redis `payload` (JSON).
+Enveloppe : `{"id","type","version":1,"occurred_at","data"}`. Flux `queen.<émetteur>`, champ Redis `event` (JSON).
 Groupe = nom du service abonné. Acquitté après traitement.
 
 | Type | Sens pour B | data |

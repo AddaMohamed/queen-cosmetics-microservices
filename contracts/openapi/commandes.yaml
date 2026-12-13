@@ -37,7 +37,13 @@ paths:
     patch:
       summary: "responsable_commandes. {status: Acceptee|Refusee|Livree}"
       responses: { "200": { description: "{ message, order }" }, "403": { description: rôle }, "422": { description: transition interdite } }
-  /internal/users/{id}/commandes-en-cours:
-    get: { responses: { "200": { description: "{ en_cours: bool }" } } }
+  /internal/users/commandes:
+    get:
+      summary: "?ids=1,2 (identite)"
+      responses: { "200": { description: "{\"1\": {total, en_cours}} ; absent = 0" } }
+  /internal/products/commandes:
+    get:
+      summary: "PROPOSITION. ?ids=1,2 (catalogue, suppression définitive)"
+      responses: { "200": { description: "{\"1\": nombre de commandes} ; absent = 0" } }
   /internal/stats:
     get: { responses: { "200": { description: "{ par_statut, total }" } } }

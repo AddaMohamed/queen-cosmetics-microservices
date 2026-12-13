@@ -48,7 +48,7 @@ paths:
       responses:
         "200":
           description: >
-            [{id, nom, image, prix, promotion, quantite_stock, supprime,
+            [{id, nom, image, prix, promotion, quantite_stock, supprime, note_moyenne, nb_avis,
               marque, categorie, sous_categorie (PROPOSITION),
               variantes:[{id, couleur, taille, volume_ml, poids_g, quantite_pieces, prix, quantite_stock}]}]
   /internal/stock/reservations:
