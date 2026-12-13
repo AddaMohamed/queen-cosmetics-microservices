@@ -1,0 +1,66 @@
+openapi: 3.0.3
+info:
+  title: QUEEN Catalogue
+  version: "1"
+  description: |
+    Brouillon écrit à partir du projet actuel. « PROPOSITION » = absent du plan d'équipe,
+    à approuver avant fusion (règle 3).
+    Authentification : la Gateway ajoute X-User-Id et X-User-Role. /internal/* exige X-Service-Token.
+paths:
+  /api/products:
+    get:
+      summary: Boutique (public). Filtres category, search.
+      responses: { "200": { description: "Product[]" } }
+  /api/products/suggestions:
+    get:
+      summary: Suggestions (public). ids=1,2 ; limit (6, max 12).
+      responses: { "200": { description: "Product[]" } }
+  /api/products/{product}:
+    get:
+      summary: Fiche produit (public). « buyers » n'est pas fourni (voir PROPOSITION dans events.md).
+      responses: { "200": { description: Product }, "404": { description: "Élément introuvable." } }
+  /api/categories:
+    get:
+      responses: { "200": { description: "string[]" } }
+  /api/manage/products:
+    get:
+      summary: "responsable_produits, admin. { products, categories, stats{total,rupture,faible,unites,corbeille} }"
+      responses: { "200": { description: ok }, "401": { description: non connecté }, "403": { description: rôle } }
+    post:
+      summary: "responsable_produits. multipart : nom, prix, stock, promotion, categorie, sous_categorie, marque, tranche_age, details, image, gallery[], variants (JSON)"
+      responses: { "201": { description: "{ message, product }" }, "403": { description: rôle }, "422": { description: invalide }, "503": { description: medias indisponible } }
+  /api/manage/products/{product}:
+    post:
+      summary: "responsable_produits. Mêmes champs + remove_images[]"
+      responses: { "200": { description: "{ message, product }" }, "422": { description: invalide } }
+    delete:
+      summary: responsable_produits. Corbeille.
+      responses: { "200": { description: "{ message }" } }
+  /api/manage/products/{id}/restore:
+    post: { responses: { "200": { description: "{ message }" } } }
+  /api/manage/products/{id}/force:
+    delete: { responses: { "200": { description: "{ message }" }, "409": { description: déjà commandé } } }
+  /internal/products:
+    get:
+      summary: |
+        ids=1,2. Les produits en corbeille sont renvoyés avec supprime=true.
+        prix = prix avant promo ; promotion = % appliqué.
+      responses:
+        "200":
+          description: >
+            [{id, nom, image, prix, promotion, quantite_stock, supprime, note_moyenne, nb_avis,
+              marque, categorie, sous_categorie (PROPOSITION),
+              variantes:[{id, couleur, taille, volume_ml, poids_g, quantite_pieces, prix, quantite_stock}]}]
+  /internal/stock/reservations:
+    post:
+      summary: "{reference (uuid), lignes:[{produit_id, variante_id, quantite}]} ; tout ou rien ; même reference = même résultat"
+      responses: { "201": { description: réservé }, "409": { description: "{message, produit_id}" }, "422": { description: invalide } }
+  /internal/stock/reservations/{reference}/confirm:
+    post:
+      responses:
+        "204": { description: confirmé }
+        "409": { description: "PROPOSITION : réservation inconnue ou déjà libérée {message}" }
+  /internal/stock/reservations/{reference}:
+    delete: { responses: { "204": { description: libéré (idempotent) } } }
+  /internal/stats:
+    get: { responses: { "200": { description: "{total, rupture, faible, unites}" } } }
