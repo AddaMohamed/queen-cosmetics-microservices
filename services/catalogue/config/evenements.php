@@ -19,6 +19,7 @@ return [
     'abonnements' => [
         'avis'    => ['avis.note_changee' => \App\Evenements\Gestionnaires\NoteChangee::class],
         'favoris' => ['favori.compte_change' => \App\Evenements\Gestionnaires\FavorisChanges::class],
+        'commandes' => ['commande.refusee' => \App\Evenements\Gestionnaires\CommandeRefusee::class],
     ],
 
     // Un message lu mais non acquitté depuis ce délai (ms) est repris (service redémarré en plein traitement).

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Product;
+use App\Support\Stock;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Str;
@@ -85,6 +86,37 @@ class AbonnementsTest extends TestCase
         $this->recevoir('favoris', 'favori.compte_change', ['produit_id' => 999999, 'nb_favoris' => 1]);
 
         $this->assertSame([5.0, 1, 0], $this->copies($p));
+    }
+
+    private function refuser(string $reference, ?string $id = null): string
+    {
+        return $this->recevoir('commandes', 'commande.refusee', ['commande_id' => 1, 'reference' => $reference], $id);
+    }
+
+    public function test_a_refused_order_gives_the_stock_back_once(): void
+    {
+        $p = $this->product(['quantite_stock' => 5]);
+        $ref = (string) Str::uuid();
+        Stock::reserve($ref, [['produit_id' => $p->id, 'variante_id' => null, 'quantite' => 2]]);
+        Stock::confirm($ref);   // commande enregistrée
+
+        $id = $this->refuser($ref);
+        $this->refuser($ref, $id);   // le même événement
+        $this->refuser($ref);        // un autre événement pour la même commande
+
+        $this->assertSame(5, Product::find($p->id)->quantite_stock);
+    }
+
+    public function test_a_refusal_without_reservation_or_with_bad_data_changes_nothing(): void
+    {
+        $p = $this->product(['quantite_stock' => 5]);
+
+        $this->refuser((string) Str::uuid());
+        $this->refuser('pas-un-uuid');
+
+        $this->assertSame(5, Product::find($p->id)->quantite_stock);
+        $attente = Redis::connection()->client()->xPending(config('evenements.prefixe').'commandes', 'catalogue');
+        $this->assertSame(0, $attente[0]);
     }
 
     public function test_invalid_data_is_ignored_without_blocking_the_stream(): void
