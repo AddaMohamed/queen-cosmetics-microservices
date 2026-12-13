@@ -17,20 +17,21 @@ class VitrinePubliqueTest extends TestCase
 
     public function test_publicites_vide_puis_la_plus_recente_d_abord(): void
     {
-        $this->getJson('/api/advertisements')->assertOk()->assertExactJson(['data' => []]);
+        // Une liste JSON (pas {data: [...]}), comme le projet actuel : l'accueil et /admin/publicites la lisent telle quelle.
+        $this->getJson('/api/advertisements')->assertOk()->assertExactJson([]);
 
         Advertisement::create(['titre' => 'Ancienne', 'reduction' => 0]);
         Advertisement::create(['titre' => 'Récente', 'reduction' => 20, 'image' => 'rouge-1234abcd.png', 'produit_id' => 5, 'produit_nom' => 'Rouge']);
 
         $this->getJson('/api/advertisements')->assertOk()
-            ->assertJsonPath('data.0.title', 'Récente')
-            ->assertJsonPath('data.0.reduction', 20)
-            ->assertJsonPath('data.0.image_url', 'http://localhost:8000/images/rouge-1234abcd.png')
-            ->assertJsonPath('data.0.product_id', 5)
-            ->assertJsonPath('data.0.product_name', 'Rouge')
-            ->assertJsonPath('data.1.title', 'Ancienne')
-            ->assertJsonPath('data.1.image_url', null)
-            ->assertJsonPath('data.1.product_id', null);
+            ->assertJsonPath('0.title', 'Récente')
+            ->assertJsonPath('0.reduction', 20)
+            ->assertJsonPath('0.image_url', 'http://localhost:8000/images/rouge-1234abcd.png')
+            ->assertJsonPath('0.product_id', 5)
+            ->assertJsonPath('0.product_name', 'Rouge')
+            ->assertJsonPath('1.title', 'Ancienne')
+            ->assertJsonPath('1.image_url', null)
+            ->assertJsonPath('1.product_id', null);
     }
 
     public function test_barres_seuls_les_elements_actifs_et_la_promo_en_cours(): void
