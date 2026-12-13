@@ -71,15 +71,14 @@ services:
       retries: 10
 
   frontend:
-    build:
-      context: ./frontend
-      args:
-        # Adresse de la Gateway vue par le NAVIGATEUR (intégrée au build).
-        NEXT_PUBLIC_API_URL: ${APP_URL:-http://localhost:8000}
+    build: ./frontend
     restart: unless-stopped
     environment:
+      # Adresse de la Gateway vue par le NAVIGATEUR (intégrée au `next build`, fait au démarrage).
+      NEXT_PUBLIC_API_URL: ${APP_URL:-http://localhost:8000}
       # Adresse de la Gateway vue par le SERVEUR Next.js (dans Docker).
       API_INTERNAL_URL: http://gateway:8000
+    # Le build lit /api/theme : tant que `contenu` ne répond pas, le conteneur redémarre.
     ports:
       - "3000:3000"
     depends_on:
@@ -89,7 +88,7 @@ services:
       interval: 15s
       timeout: 5s
       retries: 10
-      start_period: 20s
+      start_period: 180s
 
   # ---- Squelette services/_modele (C2) ----
   # Lancé seulement à la demande :
