@@ -1,12 +1,9 @@
 # catalogue (personne B)
 
-Code de B seulement : étapes B1 (migration) et B2 (liste, fiche, suggestions, catégories).
-**Ne démarre pas seul** : il attend `services/_modele` (C2). Ensuite : copier `_modele` ici, puis garder ces fichiers.
+Copie de `services/_modele` (C2) + code de B : B1 (migration) et B2 (liste, fiche, suggestions, catégories). Port 8004.
 
-Ce dont le code a besoin dans `_modele` :
-- routes de `routes/api.php` chargées avec `apiPrefix: ''` ;
-- `APP_URL` = adresse de la Gateway (URL des images) ;
-- PostgreSQL, base `queen_catalogue` ;
-- `/health` (fait partie de C2).
+Différence avec `_modele` : le champ Redis s'appelle `event` (contrats, services de A), pas `evenement`.
+
+Tests : `docker compose run --rm catalogue php artisan test` (bloc `catalogue` à ajouter dans `docker-compose.yml` par C).
 
 À décider par l'équipe : la réduction des publicités et le champ `buyers` de la fiche ne sont couverts par aucun contrat.
