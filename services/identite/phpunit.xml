@@ -9,6 +9,18 @@
         </testsuite>
     </testsuites>
     <php>
+        <!-- Docker remplit $_SERVER, que Laravel lit avant $_ENV : sans ces lignes, les tests vident la base de dev. -->
+        <server name="APP_ENV" value="testing" force="true"/>
+        <server name="DB_CONNECTION" value="pgsql" force="true"/>
+        <server name="DB_DATABASE" value="queen_identite_test" force="true"/>
+        <server name="DB_URL" value="" force="true"/>
+        <server name="CACHE_STORE" value="array" force="true"/>
+        <server name="SESSION_DRIVER" value="array" force="true"/>
+        <server name="QUEUE_CONNECTION" value="sync" force="true"/>
+        <server name="SERVICE_TOKEN" value="test-token" force="true"/>
+        <server name="SERVICE_NOM" value="identite" force="true"/>
+        <server name="COMMANDES_URL" value="http://commandes.test" force="true"/>
+        <server name="MEDIAS_URL" value="http://medias.test" force="true"/>
         <env name="APP_ENV" value="testing"/>
         <env name="APP_URL" value="http://localhost:8000"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
