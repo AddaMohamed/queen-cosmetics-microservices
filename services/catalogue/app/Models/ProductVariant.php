@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+// Model dyal table variantes_produits : koul variante 3ndha stock dyalha, w momkin taman dyalha
 class ProductVariant extends Model
 {
     protected $table = 'variantes_produits';
@@ -16,6 +17,7 @@ class ProductVariant extends Model
         return ['volume_ml' => 'integer', 'poids_g' => 'integer', 'quantite_pieces' => 'integer', 'quantite_stock' => 'integer', 'prix' => 'float'];
     }
 
+    // Kayjm3 la taille f texte wa7d, mital "50 ml" wla "M". array_filter kay7iyed l'khawyin.
     public function sizeLabel(): ?string
     {
         $parts = array_filter([
