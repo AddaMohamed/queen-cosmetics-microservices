@@ -1,0 +1,57 @@
+# QUEEN en production : HTTPS (Caddy) et réglages de production. À ajouter au fichier principal :
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build --wait
+#
+# Dans .env : SITE_DOMAIN (ex. queen.example.com), API_DOMAIN (ex. api.queen.example.com),
+#             APP_URL=https://<API_DOMAIN>, FRONTEND_URL=https://<SITE_DOMAIN>.
+# Seuls les ports 80 et 443 sont ouverts : le frontend (3000) et la Gateway (8000) ne sont plus publiés.
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?SITE_DOMAIN manquant dans .env}
+      API_DOMAIN: ${API_DOMAIN:?API_DOMAIN manquant dans .env}
+    volumes:
+      - ./deploiement/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data        # certificats : à garder, sinon Let's Encrypt limite les nouvelles demandes
+      - caddy_config:/config
+    depends_on:
+      gateway: { condition: service_healthy }
+      frontend: { condition: service_healthy }
+
+  gateway:
+    ports: !reset []
+
+  frontend:
+    ports: !reset []
+
+  # Services Laravel : mode production (pas de trace d'erreur dans les réponses, pas de réponses simulées).
+  identite:
+    environment: &prod
+      APP_ENV: production
+      APP_DEBUG: "false"
+  favoris:
+    environment: *prod
+  avis:
+    environment: *prod
+  catalogue:
+    environment: *prod
+  packs:
+    environment: *prod
+  commandes:
+    environment: *prod
+  contenu:
+    environment: *prod
+  finances:
+    environment: *prod
+  medias:
+    environment: *prod
+
+volumes:
+  caddy_data:
+  caddy_config:

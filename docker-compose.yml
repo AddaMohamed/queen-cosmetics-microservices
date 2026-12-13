@@ -31,7 +31,9 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d postgres"]
+      # -h 127.0.0.1 : au premier démarrage, le serveur temporaire de l'initialisation n'écoute que sur son socket.
+      # Sans cela, les services démarraient avant la fin de l'init (« connection refused », puis redémarrage).
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d postgres"]
       interval: 5s
       timeout: 3s
       retries: 20
@@ -92,6 +94,8 @@ services:
       REDIS_PASSWORD: ${REDIS_PASSWORD}
       SERVICE_TOKEN: ${SERVICE_TOKEN}
       MEDIAS_URL: http://medias:8009
+      # Sans COMMANDES_URL, identite simule commandes : un client avec des commandes serait supprimé au lieu d'être anonymisé.
+      COMMANDES_URL: http://commandes:8006
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
@@ -232,6 +236,40 @@ services:
       timeout: 3s
       retries: 10
     # Port interne 8005, non publié. Appelle catalogue (produits du pack) et medias (images).
+
+  commandes:
+    build: ./services/commandes
+    restart: unless-stopped
+    environment:
+      PORT: 8006
+      SERVICE_NOM: commandes
+      APP_ENV: local
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY_COMMANDES}
+      APP_URL: ${APP_URL}
+      LOG_CHANNEL: stderr
+      CACHE_STORE: file
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: queen_commandes
+      DB_USERNAME: queen_commandes
+      DB_PASSWORD: ${DB_PASSWORD_COMMANDES}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      SERVICE_TOKEN: ${SERVICE_TOKEN}
+      IDENTITE_URL: http://identite:8001
+      CATALOGUE_URL: http://catalogue:8004
+      PACKS_URL: http://packs:8005
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:$${PORT}/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    # Port interne 8006, non publié. Appelle identite, catalogue et packs ; publie commande.* (flux queen.commandes).
 
   medias:
     build: ./services/medias

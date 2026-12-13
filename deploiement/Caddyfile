@@ -1,0 +1,15 @@
+# HTTPS de QUEEN (production). Caddy obtient et renouvelle seul les certificats Let's Encrypt.
+# Il faut que SITE_DOMAIN et API_DOMAIN pointent (DNS) vers ce serveur et que les ports 80 et 443 soient ouverts.
+# En local, avec SITE_DOMAIN=localhost et API_DOMAIN=api.localhost, Caddy utilise son autorité interne (certificat non reconnu par le navigateur).
+
+{$SITE_DOMAIN} {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy frontend:3000
+}
+
+{$API_DOMAIN} {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy gateway:8000
+}
