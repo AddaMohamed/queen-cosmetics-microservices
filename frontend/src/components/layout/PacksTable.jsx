@@ -2,8 +2,8 @@
 import Thumb from '@/components/ui/Thumb';
 import { money } from '@/lib/format';
 
-/** Tableau des packs. onEdit absent = lecture seule (admin) */
-export default function PacksTable({ packs, onEdit, onDelete }) {
+/** Tableau des packs. onEdit absent = lecture seule (admin) ; failed = liste non reçue (packs ou catalogue indisponible) */
+export default function PacksTable({ packs, failed, onRetry, onEdit, onDelete }) {
   return (
     <div className="panel tablewrap">
       <table className="tbl">
@@ -11,7 +11,8 @@ export default function PacksTable({ packs, onEdit, onDelete }) {
           <tr><th>Pack</th><th>Produits</th><th className="num">Prix</th><th className="num">Dispo</th><th>État</th>{onEdit && <th className="right">Actions</th>}</tr>
         </thead>
         <tbody>
-          {!packs && <tr><td colSpan={6} className="empty-row">Chargement…</td></tr>}
+          {!packs && !failed && <tr><td colSpan={6} className="empty-row">Chargement…</td></tr>}
+          {!packs && failed && <tr><td colSpan={6} className="empty-row"><button type="button" className="btn-ghost" onClick={onRetry}>Réessayer</button></td></tr>}
           {packs?.length === 0 && <tr><td colSpan={6} className="empty-row">Aucun pack.</td></tr>}
           {packs?.map((p) => (
             <tr key={p.id}>

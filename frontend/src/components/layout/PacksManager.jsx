@@ -17,6 +17,7 @@ const EMPTY = { nom: '', description: '', prix_promo: '', couleur_fond: '#735A65
 
 export default function PacksManager() {
   const [packs, setPacks] = useState(null);
+  const [failed, setFailed] = useState(false);
   const [catalog, setCatalog] = useState([]);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(EMPTY);
@@ -28,13 +29,23 @@ export default function PacksManager() {
   const { setError: setLoadError } = action;
 
   const load = useCallback(() => {
-    api.get('/manage/packs').then(({ data }) => setPacks(data.data ?? data)).catch((e) => setLoadError(errorMessage(e)));
+    api.get('/manage/packs').then(({ data }) => setPacks(data.data ?? data)).catch((e) => { setFailed(true); setLoadError(errorMessage(e)); });
+  }, [setLoadError]);
+  const loadCatalog = useCallback(() => {
+    // Un pack ne peut pas contenir de produit à variantes : il ne saurait pas quelle couleur retirer du stock
+    api.get('/manage/products').then(({ data }) => setCatalog(data.products.filter((p) => !p.deleted && !p.variants?.length))).catch((e) => setLoadError(errorMessage(e)));
   }, [setLoadError]);
   useEffect(() => {
     load();
-    // Un pack ne peut pas contenir de produit à variantes : il ne saurait pas quelle couleur retirer du stock
-    api.get('/manage/products').then(({ data }) => setCatalog(data.products.filter((p) => !p.deleted && !p.variants?.length))).catch((e) => setLoadError(errorMessage(e)));
-  }, [load, setLoadError]);
+    loadCatalog();
+  }, [load, loadCatalog]);
+
+  function retry() {
+    setFailed(false);
+    setLoadError('');
+    load();
+    loadCatalog();
+  }
 
   function open(p = {}) {
     setEditing(p);
@@ -75,7 +86,7 @@ export default function PacksManager() {
       </PageHead>
       <FormError message={action.error} />
 
-      <PacksTable packs={packs} onEdit={open} onDelete={destroy} />
+      <PacksTable packs={packs} failed={failed} onRetry={retry} onEdit={open} onDelete={destroy} />
 
       <Modal open={editing !== null} onClose={() => setEditing(null)} title={editing?.id ? `Modifier « ${editing.name} »` : 'Nouveau pack'}>
         <form onSubmit={save} noValidate>
