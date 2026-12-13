@@ -5,6 +5,7 @@
  */
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
+import { orderKey } from '@/lib/orderKey';
 
 export const MAX_LIGNES = 30;
 export const MAX_QTE = 20;
@@ -30,6 +31,7 @@ export const useCartStore = create(
   persist(
     (set, get) => ({
       items: [],
+      order: null, // clé de la commande en cours, gardée si la page est rechargée
 
       add: (product, qty = 1, variant = null) => {
         const wanted = { ...product, price: variant?.price ?? product.price, variant_id: variant?.id, variant_color: variant?.color, variant_size: variant?.size };
@@ -74,7 +76,13 @@ export const useCartStore = create(
         }),
 
       remove: (key) => set({ items: get().items.filter((i) => lineKey(i) !== key) }),
-      clear: () => set({ items: [] }),
+      clear: () => set({ items: [], order: null }),
+
+      keyFor: (client) => {
+        const order = orderKey(get().order, client, get().payload());
+        set({ order });
+        return order.key;
+      },
 
       syncFromServer: (lines) => set({ items: lines.map((l) => toLine(l, l.stock, l.quantity)) }),
 
