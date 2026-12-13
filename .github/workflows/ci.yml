@@ -1,0 +1,110 @@
+# CI QUEEN : tests de chaque service (PostgreSQL et Redis réels), frontend, contrats et démarrage de toute la pile.
+# Les mêmes commandes se lancent en local (voir README.md).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  services:
+    name: tests ${{ matrix.service }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [identite, favoris, avis, catalogue, packs, commandes, contenu, finances, medias, modele]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: .env avec des secrets aléatoires
+        run: sh scripts/creer-env.sh
+
+      - name: PostgreSQL et Redis
+        run: docker compose --profile modele up -d --wait postgres redis
+
+      - name: Tests de ${{ matrix.service }}
+        run: |
+          docker compose --profile modele run --rm --no-deps \
+            -e APP_KEY="base64:$(openssl rand -base64 32)" \
+            ${{ matrix.service }} php artisan test
+
+      - name: Journaux en cas d'échec
+        if: failure()
+        run: docker compose --profile modele logs --no-color --tail 200
+
+  frontend:
+    name: frontend (lint et tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+
+  contrats:
+    name: contrats (YAML valide)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Chaque contrat OpenAPI se lit
+        run: |
+          python3 - <<'PY'
+          import glob, sys, yaml
+          erreurs = 0
+          for f in sorted(glob.glob("contracts/openapi/*.yaml")):
+              try:
+                  d = yaml.safe_load(open(f, encoding="utf-8"))
+                  assert isinstance(d, dict) and "paths" in d, "pas de clé paths"
+                  print("ok", f, len(d["paths"]), "routes")
+              except Exception as e:
+                  erreurs += 1
+                  print("ERREUR", f, e)
+          sys.exit(1 if erreurs else 0)
+          PY
+
+  pile:
+    name: toute la pile démarre
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: .env avec des secrets aléatoires
+        run: sh scripts/creer-env.sh
+
+      - name: Construire et démarrer tous les services
+        run: docker compose up -d --build --wait --wait-timeout 1200
+
+      - name: Vérifier la Gateway et le frontend
+        run: sh scripts/verifier-pile.sh http://localhost:8000 http://localhost:3000
+
+      - name: Journaux en cas d'échec
+        if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs --no-color --tail 100
+
+      - name: Arrêter
+        if: always()
+        run: docker compose down -v
