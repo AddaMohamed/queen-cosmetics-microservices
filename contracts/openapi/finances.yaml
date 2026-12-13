@@ -7,8 +7,8 @@ info:
     Mêmes champs et mêmes calculs que le projet actuel (FinanceService) : le frontend ne change pas.
     Réservé au rôle admin (X-User-Role=admin, posé par la Gateway ; sinon 401/403).
     Base : queen_finances. Une ligne par commande, copiée depuis les événements (aucun appel à commandes) :
-    commande_id, reference, client_id, client_nom, client_email, montant (= total), methode « Livraison »,
-    statut de la commande, statut du paiement (« Non paye » / « Paye »), date_commande.
+    commande_id, client_id, client_nom, client_email, montant (= total), methode « Livraison »,
+    statut de la commande, statut du paiement (« Non paye » / « Paye »), date_commande, paye_le (table paiements de docs/postgresql-microservices.sql).
     Événements reçus (flux queen.commandes, groupe finances) :
       commande.creee   -> ligne créée, paiement « Non paye » (même commande_id deux fois = rien ne change) ;
       commande.acceptee -> statut « Acceptee » (depuis « En attente ») ;
