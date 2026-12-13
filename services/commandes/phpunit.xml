@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+>
+    <testsuites>
+        <testsuite name="Feature">
+            <directory>tests/Feature</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>app</directory>
+        </include>
+    </source>
+    <php>
+        <!-- Darouri : Laravel kay9ra $_SERVER (variables dyal Docker) 9bel <env>.
+             Bla had les lignes, les tests kaymss7ou l'base dyal dev (queen_commandes). -->
+        <server name="APP_ENV" value="testing" force="true"/>
+        <server name="APP_URL" value="http://gateway.test" force="true"/>
+        <server name="DB_CONNECTION" value="pgsql" force="true"/>
+        <server name="DB_DATABASE" value="queen_commandes_test" force="true"/>
+        <server name="DB_URL" value="" force="true"/>
+        <server name="CACHE_STORE" value="array" force="true"/>
+        <server name="SESSION_DRIVER" value="array" force="true"/>
+        <server name="QUEUE_CONNECTION" value="sync" force="true"/>
+        <server name="SERVICE_TOKEN" value="jeton-de-test" force="true"/>
+        <server name="SERVICE_NOM" value="commandes" force="true"/>
+        <server name="CATALOGUE_URL" value="http://catalogue.test" force="true"/>
+        <server name="PACKS_URL" value="http://packs.test" force="true"/>
+        <server name="IDENTITE_URL" value="http://identite.test" force="true"/>
+        <env name="APP_ENV" value="testing" force="true"/>
+        <env name="APP_MAINTENANCE_DRIVER" value="file"/>
+        <env name="BCRYPT_ROUNDS" value="4"/>
+        <env name="BROADCAST_CONNECTION" value="null"/>
+        <env name="CACHE_STORE" value="array"/>
+        <!-- Tests sur PostgreSQL, base de test du service (créée par docker-compose). À changer après la copie. -->
+        <env name="DB_CONNECTION" value="pgsql" force="true"/>
+        <env name="DB_DATABASE" value="queen_commandes_test" force="true"/>
+        <env name="DB_URL" value=""/>
+        <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="SESSION_DRIVER" value="array"/>
+        <env name="SERVICE_TOKEN" value="jeton-de-test" force="true"/>
+        <env name="SERVICE_NOM" value="commandes" force="true"/>
+    </php>
+</phpunit>
