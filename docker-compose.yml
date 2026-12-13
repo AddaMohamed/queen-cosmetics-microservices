@@ -91,6 +91,41 @@ services:
       retries: 10
     # Port interne 8009, non publié. Pas de base de données, pas de Redis.
 
+  contenu:
+    build: ./services/contenu
+    restart: unless-stopped
+    environment:
+      PORT: 8007
+      SERVICE_NOM: contenu
+      APP_ENV: local
+      APP_DEBUG: "true"
+      # Adresse de la GATEWAY : sert à construire l'URL des images (http://localhost:8000/images/...).
+      APP_URL: ${APP_URL}
+      LOG_CHANNEL: stderr
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: queen_contenu
+      DB_USERNAME: queen_contenu
+      DB_PASSWORD: ${DB_PASSWORD_CONTENU}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      SERVICE_TOKEN: ${SERVICE_TOKEN}
+      MEDIAS_URL: http://medias:8009
+      CATALOGUE_URL: http://catalogue:8004
+      # Compteurs des limites de débit (429) : Redis, avec un préfixe propre au service.
+      CACHE_STORE: redis
+      CACHE_PREFIX: contenu-
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:$${PORT}/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    # Port interne 8007, non publié. Appelle medias (images) et catalogue (vérifier un produit).
+
   frontend:
     build: ./frontend
     restart: unless-stopped
