@@ -102,6 +102,137 @@ services:
       retries: 10
     # Port interne 8001, non publié.
 
+  favoris:
+    build: ./services/favoris
+    restart: unless-stopped
+    environment:
+      PORT: 8002
+      SERVICE_NOM: favoris
+      APP_ENV: local
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY_FAVORIS}
+      APP_URL: ${APP_URL}
+      LOG_CHANNEL: stderr
+      CACHE_STORE: file
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: queen_favoris
+      DB_USERNAME: queen_favoris
+      DB_PASSWORD: ${DB_PASSWORD_FAVORIS}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      SERVICE_TOKEN: ${SERVICE_TOKEN}
+      CATALOGUE_URL: http://catalogue:8004
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:$${PORT}/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    # Port interne 8002, non publié. Appelle catalogue (cartes produits).
+
+  avis:
+    build: ./services/avis
+    restart: unless-stopped
+    environment:
+      PORT: 8003
+      SERVICE_NOM: avis
+      APP_ENV: local
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY_AVIS}
+      APP_URL: ${APP_URL}
+      LOG_CHANNEL: stderr
+      CACHE_STORE: file
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: queen_avis
+      DB_USERNAME: queen_avis
+      DB_PASSWORD: ${DB_PASSWORD_AVIS}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      SERVICE_TOKEN: ${SERVICE_TOKEN}
+      CATALOGUE_URL: http://catalogue:8004
+      IDENTITE_URL: http://identite:8001
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:$${PORT}/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    # Port interne 8003, non publié. Appelle catalogue (produit) et identite (auteur).
+
+  catalogue:
+    build: ./services/catalogue
+    restart: unless-stopped
+    environment:
+      PORT: 8004
+      SERVICE_NOM: catalogue
+      APP_ENV: local
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY_CATALOGUE}
+      APP_URL: ${APP_URL}
+      LOG_CHANNEL: stderr
+      CACHE_STORE: file
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: queen_catalogue
+      DB_USERNAME: queen_catalogue
+      DB_PASSWORD: ${DB_PASSWORD_CATALOGUE}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      SERVICE_TOKEN: ${SERVICE_TOKEN}
+      MEDIAS_URL: http://medias:8009
+      COMMANDES_URL: http://commandes:8006
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:$${PORT}/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    # Port interne 8004, non publié. Appelle medias (images) et commandes (suppression définitive).
+
+  packs:
+    build: ./services/packs
+    restart: unless-stopped
+    environment:
+      PORT: 8005
+      SERVICE_NOM: packs
+      APP_ENV: local
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY_PACKS}
+      APP_URL: ${APP_URL}
+      LOG_CHANNEL: stderr
+      CACHE_STORE: file
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: queen_packs
+      DB_USERNAME: queen_packs
+      DB_PASSWORD: ${DB_PASSWORD_PACKS}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      SERVICE_TOKEN: ${SERVICE_TOKEN}
+      CATALOGUE_URL: http://catalogue:8004
+      MEDIAS_URL: http://medias:8009
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:$${PORT}/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    # Port interne 8005, non publié. Appelle catalogue (produits du pack) et medias (images).
+
   medias:
     build: ./services/medias
     restart: unless-stopped
