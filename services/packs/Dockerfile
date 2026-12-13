@@ -8,8 +8,8 @@ RUN apk add --no-cache libpq \
  && docker-php-ext-enable redis \
  && apk del .build
 
-# Image 3 Mo max (PHP limite à 2 Mo par défaut)
-RUN printf 'upload_max_filesize=3M\n' > "$PHP_INI_DIR/conf.d/envois.ini"
+# PHP kaykhelli ktar mn 3 Mo bach Laravel howa li y7bes w y3ti l'message s7i7 (« L'image ne doit pas dépasser 3 Mo. »)
+RUN printf 'upload_max_filesize=25M\npost_max_size=40M\n' > "$PHP_INI_DIR/conf.d/envois.ini"
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
