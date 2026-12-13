@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 class Stock
 {
     /**
-     * Koulchi wla walou. Nafs reference = ma kan3awdouch nn9sou.
+     * Koulchi wla walou. Nafs reference = ma kan3awdouch nn9sou, illa ila tlgat (libérée wla expirée).
      *
      * @param  array<int, array{produit_id:int, variante_id:?int, quantite:int}>  $lignes
      * @return ?array{message:string, produit_id:int}  null = réservé ; sinon 3lach la
@@ -29,11 +29,14 @@ class Stock
         DB::beginTransaction();
         try {
             self::verrouiller($reference);
-            if (DB::table('reservations_stock')->where('commande_reference', $reference)->exists()) {
+            self::rendre($reference, expirees: true);
+            $anciennes = DB::table('reservations_stock')->where('commande_reference', $reference);
+            if ((clone $anciennes)->where('statut', '!=', 'liberee')->exists()) {
                 DB::commit();
 
                 return null;
             }
+            $anciennes->delete();   // stock deja rje3 (échec wla expiration) : kan7ejzo mn jdid
 
             foreach ($demandes as [$produitId, $varianteId, $quantite]) {
                 if ($refus = self::retirer($produitId, $varianteId, $quantite)) {
