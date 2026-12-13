@@ -1,0 +1,1 @@
+Lire REGLES-IA.md

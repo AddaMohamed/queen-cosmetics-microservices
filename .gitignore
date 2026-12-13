@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+vendor/
+node_modules/
+.next/
+*.log
+*.dump
+.phpunit.result.cache
+Thumbs.db
+.DS_Store
