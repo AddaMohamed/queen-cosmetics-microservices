@@ -23,6 +23,7 @@ services:
       DB_PASSWORD_AVIS: ${DB_PASSWORD_AVIS:?DB_PASSWORD_AVIS manquant dans .env}
       DB_PASSWORD_FAVORIS: ${DB_PASSWORD_FAVORIS:?DB_PASSWORD_FAVORIS manquant dans .env}
       DB_PASSWORD_CONTENU: ${DB_PASSWORD_CONTENU:?DB_PASSWORD_CONTENU manquant dans .env}
+      DB_PASSWORD_MODELE: ${DB_PASSWORD_MODELE:?DB_PASSWORD_MODELE manquant dans .env}
     configs:
       - source: postgres_bases
         target: /docker-entrypoint-initdb.d/01-bases.sh
@@ -64,24 +65,39 @@ services:
       timeout: 3s
       retries: 10
 
-  # ---- Modèle pour un service (à partir de C2) ----
-  # identite:
-  #   build: ./services/identite
-  #   restart: unless-stopped
-  #   environment:
-  #     APP_KEY: ${APP_KEY_IDENTITE}
-  #     APP_URL: ${APP_URL}
-  #     DB_HOST: postgres
-  #     DB_DATABASE: queen_identite
-  #     DB_USERNAME: queen_identite
-  #     DB_PASSWORD: ${DB_PASSWORD_IDENTITE}
-  #     REDIS_HOST: redis
-  #     REDIS_PASSWORD: ${REDIS_PASSWORD}
-  #     SERVICE_TOKEN: ${SERVICE_TOKEN}
-  #   depends_on:
-  #     postgres: { condition: service_healthy }
-  #     redis: { condition: service_healthy }
-  #   # Port interne 8001, non publié.
+  # ---- Squelette services/_modele (C2) ----
+  # Lancé seulement à la demande :
+  #   docker compose --profile modele run --rm modele php artisan test
+  # Pour un vrai service, copier ce bloc : nom, build, PORT, SERVICE_NOM, DB_*, et retirer `profiles`.
+  modele:
+    profiles: ["modele"]
+    build: ./services/_modele
+    restart: unless-stopped
+    environment:
+      PORT: 8000
+      SERVICE_NOM: modele
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: ${APP_URL}
+      LOG_CHANNEL: stderr
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: queen_modele
+      DB_USERNAME: queen_modele
+      DB_PASSWORD: ${DB_PASSWORD_MODELE}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      SERVICE_TOKEN: ${SERVICE_TOKEN}
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:$${PORT}/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    # Port interne, non publié.
 
 configs:
   # Exécuté une seule fois, au premier démarrage (volume pgdata vide).
@@ -92,7 +108,7 @@ configs:
     content: |
       #!/bin/sh
       set -e
-      for svc in identite catalogue packs commandes finances avis favoris contenu; do
+      for svc in identite catalogue packs commandes finances avis favoris contenu modele; do
         mdp="$$(printenv "DB_PASSWORD_$$(echo "$$svc" | tr '[:lower:]' '[:upper:]')")"
         role="queen_$$svc"
         echo "QUEEN : rôle $$role, bases $$role et $${role}_test"
