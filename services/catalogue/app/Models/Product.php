@@ -52,6 +52,26 @@ class Product extends Model
         return $this->hasMany(ProductImage::class, 'produit_id');
     }
 
+    // Ila produit 3ndo variantes, stock dyalo = majmou3 stock dyalhom
+    public function syncVariantStock(): void
+    {
+        if ($this->variants()->exists()) {
+            $this->update(['quantite_stock' => (int) $this->variants()->sum('quantite_stock')]);
+        }
+    }
+
+    /** Catalogue actif seulement (sans la corbeille) */
+    // faible = bqaw bin 1 w 5 ; unites = ch7al dyal pièces f stock
+    public static function stats(): array
+    {
+        return [
+            'total'   => static::count(),
+            'rupture' => static::where('quantite_stock', '<=', 0)->count(),
+            'faible'  => static::whereBetween('quantite_stock', [1, 5])->count(),
+            'unites'  => (int) static::sum('quantite_stock'),
+        ];
+    }
+
     /** En stock d'abord, puis les plus récents */
     // Product::forShop() : (quantite_stock <= 0) kat3ti false l dakchi li kayn, w false kayji l'awwal
     public function scopeForShop(Builder $q): Builder
