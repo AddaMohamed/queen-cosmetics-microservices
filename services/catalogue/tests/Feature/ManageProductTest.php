@@ -24,7 +24,7 @@ class ManageProductTest extends TestCase
             'app.url'                => 'http://localhost:8000',
             'services.medias.url'    => 'http://medias',
             'services.commandes.url' => 'http://commandes',
-            'services.internal_token' => 'secret',
+            'services.interne.token' => 'secret',
         ]);
     }
 
@@ -32,6 +32,12 @@ class ManageProductTest extends TestCase
     private function as(string $role): static
     {
         return $this->withHeaders(['X-User-Id' => '1', 'X-User-Role' => $role, 'Accept' => 'application/json']);
+    }
+
+    // PNG dyal 1 pixel, bach les tests ma y7tajouch extension GD
+    private function png(string $name): UploadedFile
+    {
+        return UploadedFile::fake()->createWithContent($name, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='));
     }
 
     private function fakeServices(int $orders = 0): void
@@ -76,8 +82,8 @@ class ManageProductTest extends TestCase
 
         $this->as('responsable_produits')->post('/api/manage/products', [
             'nom' => 'Rouge', 'prix' => '99,5', 'stock' => 1, 'categorie' => 'Maquillage',
-            'image' => UploadedFile::fake()->image('a.jpg'),
-            'gallery' => [UploadedFile::fake()->image('b.jpg')],
+            'image' => $this->png('a.png'),
+            'gallery' => [$this->png('b.png')],
             'variants' => json_encode([['couleur' => '#AA0000', 'stock' => 3], ['couleur' => '#00AA00', 'stock' => 4, 'prix' => '12,5']]),
         ])->assertCreated()
             ->assertJsonPath('message', 'Produit « Rouge » ajouté au catalogue.')
@@ -114,7 +120,7 @@ class ManageProductTest extends TestCase
         Http::fake(['medias/*' => Http::response('', 500)]);
 
         $this->as('responsable_produits')->post('/api/manage/products', [
-            'nom' => 'Rouge', 'prix' => 10, 'stock' => 1, 'image' => UploadedFile::fake()->image('a.jpg'),
+            'nom' => 'Rouge', 'prix' => 10, 'stock' => 1, 'image' => $this->png('a.png'),
         ])->assertStatus(503);
 
         $this->assertSame(0, Product::count());
@@ -154,7 +160,7 @@ class ManageProductTest extends TestCase
         }
 
         $this->as('responsable_produits')->post("/api/manage/products/{$p->id}", [
-            'nom' => 'X', 'prix' => 10, 'stock' => 1, 'gallery' => [UploadedFile::fake()->image('b.jpg')],
+            'nom' => 'X', 'prix' => 10, 'stock' => 1, 'gallery' => [$this->png('b.png')],
         ])->assertStatus(422)->assertJsonValidationErrors(['gallery']);
 
         Http::assertNothingSent();
@@ -222,7 +228,7 @@ class ManageProductTest extends TestCase
         $this->app->detectEnvironment(fn () => 'local');
         Http::fake();
 
-        $this->assertSame('rouge-ab12.jpg', \App\Support\Medias::store(UploadedFile::fake()->image('a.jpg'), 'Rouge'));
+        $this->assertSame('rouge-ab12.jpg', \App\Support\Medias::store($this->png('a.png'), 'Rouge'));
         $this->assertSame(4, \App\Support\Commandes::countForProduct(1));
         $this->assertSame(0, \App\Support\Commandes::countForProduct(2));
         Http::assertNothingSent();
@@ -235,8 +241,8 @@ class ManageProductTest extends TestCase
         $gone = $this->product(['quantite_stock' => 3]);
         $gone->delete();
 
-        $this->getJson("/internal/products?ids={$p->id}")->assertForbidden();
-        $this->getJson('/internal/stats', ['X-Service-Token' => 'faux'])->assertForbidden();
+        $this->getJson("/internal/products?ids={$p->id}")->assertUnauthorized();
+        $this->getJson('/internal/stats', ['X-Service-Token' => 'faux'])->assertUnauthorized();
 
         $token = ['X-Service-Token' => 'secret'];
         $this->getJson("/internal/products?ids={$p->id},{$gone->id},999,abc", $token)->assertOk()

@@ -24,8 +24,8 @@ class Medias
         }
 
         try {
-            $fichier = Http::baseUrl((string) config('services.medias.url'))->timeout(3)->acceptJson()
-                ->withHeaders(['X-Service-Token' => (string) config('services.internal_token')])
+            $fichier = Http::baseUrl((string) config('services.medias.url'))->timeout(config('services.interne.delai'))->acceptJson()
+                ->withHeaders(['X-Service-Token' => (string) config('services.interne.token')])
                 ->attach('fichier', $file->getContent(), $file->getClientOriginalName())
                 ->post('/internal/medias', ['nom' => $name])->throw()->json('fichier');
 

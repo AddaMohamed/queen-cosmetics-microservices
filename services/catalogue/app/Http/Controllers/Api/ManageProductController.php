@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Evenements\Outbox;
 use App\Http\Requests\ProductRequest;
 use App\Http\Resources\ProductResource;
 use App\Models\Product;
 use App\Support\Commandes;
 use App\Support\Medias;
-use App\Support\Outbox;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -40,7 +40,7 @@ class ManageProductController
         $product = DB::transaction(function () use ($request, $image, $gallery) {
             $product = Product::create($this->fields($request) + ['image' => $image]);
             $this->syncExtras($product, $request, $gallery);
-            Outbox::add('produit.modifie', ['produit_id' => $product->id, 'nom' => $product->nom]);
+            Outbox::enregistrer('produit.modifie', ['produit_id' => $product->id, 'nom' => $product->nom]);
 
             return $product;
         });
@@ -59,7 +59,7 @@ class ManageProductController
             // Image jdida ghir ila tsiftat, sinon kanbqaw 3la l'9dima
             $p->update($this->fields($request) + ($image ? ['image' => $image] : []));
             $this->syncExtras($p, $request, $gallery);
-            Outbox::add('produit.modifie', ['produit_id' => $p->id, 'nom' => $p->nom]);
+            Outbox::enregistrer('produit.modifie', ['produit_id' => $p->id, 'nom' => $p->nom]);
         });
 
         return $this->saved("Produit « {$p->nom} » mis à jour.", $p, $request);
@@ -96,7 +96,7 @@ class ManageProductController
 
         DB::transaction(function () use ($p) {
             $p->forceDelete();   // variantes et galerie partent avec (clés étrangères en cascade)
-            Outbox::add('produit.supprime', ['produit_id' => $p->id]);   // packs, avis, favoris, contenu
+            Outbox::enregistrer('produit.supprime', ['produit_id' => $p->id]);   // packs, avis, favoris, contenu
         });
 
         return response()->json(['message' => "Produit « {$p->nom} » supprimé définitivement."]);

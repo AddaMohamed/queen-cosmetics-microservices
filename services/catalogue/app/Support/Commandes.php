@@ -19,8 +19,8 @@ class Commandes
         }
 
         try {
-            $counts = Http::baseUrl((string) config('services.commandes.url'))->timeout(3)->acceptJson()
-                ->withHeaders(['X-Service-Token' => (string) config('services.internal_token')])
+            $counts = Http::baseUrl((string) config('services.commandes.url'))->timeout(config('services.interne.delai'))->acceptJson()
+                ->withHeaders(['X-Service-Token' => (string) config('services.interne.token')])
                 ->get('/internal/products/commandes', ['ids' => $productId])->throw()->json();
 
             // Ila jawab machi tableau, mansta3mlouhch : 7sn 503 mn nmsa7ou produit b ghalat
