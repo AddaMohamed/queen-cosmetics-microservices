@@ -81,7 +81,8 @@ export default function ApparencePage() {
         <form className="panel theme-form" noValidate onSubmit={(e) => { e.preventDefault(); save.run(() => api.put('/admin/theme', form), applied); }}>
           <fieldset className="form-group">
             <legend>Logo</legend>
-            <ImageInput file={logoFile} onChange={setLogoFile} current={form.logo_url || '/images/logo.webp'} label="Logo du site" />
+            <ImageInput file={logoFile} onChange={setLogoFile} current={form.logo_url || '/images/logo.webp'} label="Logo du site"
+              rules="JPG, PNG, WEBP · 2 Mo et 4000 px max" accept="image/jpeg,image/png,image/webp" />
             <div className="theme-actions">
               <Button type="button" loading={logo.busy} disabled={!logoFile} onClick={() => logo.run(() => api.post('/admin/theme/logo', logoData(logoFile)), (d) => { setLogoFile(null); applied(d, true); })}>Envoyer le logo</Button>
               {form.logo_url && <button type="button" className="btn-ghost" disabled={logo.busy} onClick={() => logo.run(() => api.delete('/admin/theme/logo'), (d) => applied(d, true))}>Rétablir le logo d&apos;origine</button>}
