@@ -308,6 +308,10 @@ services:
       REDIS_HOST: redis
       REDIS_PASSWORD: ${REDIS_PASSWORD}
       SERVICE_TOKEN: ${SERVICE_TOKEN}
+      # Le tableau de bord lit GET /internal/stats de ces trois services (3 s maximum, sinon 503).
+      CATALOGUE_URL: http://catalogue:8004
+      COMMANDES_URL: http://commandes:8006
+      IDENTITE_URL: http://identite:8001
       CACHE_STORE: array
     depends_on:
       postgres: { condition: service_healthy }
@@ -317,7 +321,8 @@ services:
       interval: 10s
       timeout: 3s
       retries: 10
-    # Port interne 8008, non publié. N'appelle aucun service : lit les flux queen.commandes et queen.identite.
+    # Port interne 8008, non publié. Paiements : lit les flux queen.commandes et queen.identite (événements).
+    # Tableau de bord : appelle catalogue, commandes et identite (/internal/stats).
 
   frontend:
     build: ./frontend

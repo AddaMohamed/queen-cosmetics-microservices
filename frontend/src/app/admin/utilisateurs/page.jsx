@@ -25,7 +25,7 @@ export default function UtilisateursPage() {
   const { setError: setLoadError } = action;
 
   const load = useCallback(() => {
-    api.get('/admin/users').then(({ data }) => setUsers(data)).catch((e) => setLoadError(errorMessage(e)));
+    api.get('/admin/users').then(({ data }) => { setUsers(data); setLoadError(''); }).catch((e) => setLoadError(errorMessage(e)));
   }, [setLoadError]);
   useEffect(() => {
     load();

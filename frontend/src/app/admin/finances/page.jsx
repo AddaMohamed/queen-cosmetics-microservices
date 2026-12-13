@@ -13,14 +13,24 @@ export default function FinancesPage() {
   const [filter, setFilter] = useState('');
   const [d, setD] = useState(null);
   const [loadError, setLoadError] = useState('');
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     api
       .get('/admin/finances', { params: filter ? { filter } : {} })
-      .then(({ data }) => setD(data))
+      .then(({ data }) => { setD(data); setLoadError(''); })
       .catch((e) => setLoadError(errorMessage(e)));
-  }, [filter]);
+  }, [filter, attempt]);
 
+  if (!d && loadError) {
+    return (
+      <>
+        <PageHead title="Finances" />
+        <FormError message={loadError} />
+        <button type="button" className="btn-ghost" onClick={() => { setLoadError(''); setAttempt((n) => n + 1); }}>Réessayer</button>
+      </>
+    );
+  }
   if (!d) return <p className="loading-line">Chargement…</p>;
   const s = d.summary;
   const max = Math.max(1, ...d.days.map((x) => x.amount));

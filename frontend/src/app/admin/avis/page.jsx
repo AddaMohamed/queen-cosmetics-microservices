@@ -14,7 +14,7 @@ export default function AvisPage() {
   const { setError: setLoadError } = req;
 
   const load = useCallback(() => {
-    api.get('/admin/reviews').then(({ data }) => setRows(data)).catch((e) => setLoadError(errorMessage(e)));
+    api.get('/admin/reviews').then(({ data }) => { setRows(data); setLoadError(''); }).catch((e) => setLoadError(errorMessage(e)));
   }, [setLoadError]);
   useEffect(() => {
     load();

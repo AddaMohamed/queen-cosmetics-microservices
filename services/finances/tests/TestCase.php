@@ -3,6 +3,9 @@
 namespace Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Request as HttpRequest;
+use Illuminate\Support\Facades\Http;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -52,5 +55,34 @@ abstract class TestCase extends BaseTestCase
             'methode' => 'Livraison',
             'statut' => 'Non paye',
         ]);
+    }
+
+    /**
+     * Simule les /internal/stats de catalogue, commandes et identite (aucun vrai appel réseau).
+     * $panne : service qui ne répond pas (ConnectionException), $erreur : service qui répond 500.
+     */
+    protected function fauxStats(array $catalogue = [], array $commandes = [], array $identite = [], ?string $panne = null, ?string $erreur = null): void
+    {
+        $corps = [
+            'catalogue' => $catalogue + ['total' => 0, 'rupture' => 0, 'faible' => 0, 'unites' => 0],
+            'commandes' => $commandes + ['par_statut' => (object) [], 'total' => 0],
+            'identite' => $identite + ['roles' => (object) [], 'total' => 0],
+        ];
+        $hotes = ['catalogue' => 'http://catalogue:8004', 'commandes' => 'http://commandes:8006', 'identite' => 'http://identite:8001'];
+
+        Http::preventStrayRequests();
+        Http::fake(function (HttpRequest $req) use ($corps, $hotes, $panne, $erreur) {
+            foreach ($hotes as $nom => $hote) {
+                if ($req->url() === $hote.'/internal/stats') {
+                    if ($nom === $panne) {
+                        throw new ConnectionException("$nom hors service");
+                    }
+
+                    return $nom === $erreur ? Http::response('boom', 500) : Http::response($corps[$nom], 200);
+                }
+            }
+
+            return Http::response('inattendu', 500);
+        });
     }
 }
