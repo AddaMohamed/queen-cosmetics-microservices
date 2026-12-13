@@ -70,6 +70,27 @@ services:
       timeout: 3s
       retries: 10
 
+  medias:
+    build: ./services/medias
+    restart: unless-stopped
+    environment:
+      PORT: 8009
+      SERVICE_NOM: medias
+      APP_ENV: local
+      APP_DEBUG: "true"
+      # Adresse de la GATEWAY : sert à construire l'URL des images (http://localhost:8000/images/...).
+      APP_URL: ${APP_URL}
+      LOG_CHANNEL: stderr
+      SERVICE_TOKEN: ${SERVICE_TOKEN}
+    volumes:
+      - medias_images:/app/storage/app/images
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:$${PORT}/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    # Port interne 8009, non publié. Pas de base de données, pas de Redis.
+
   frontend:
     build: ./frontend
     restart: unless-stopped
@@ -150,3 +171,4 @@ configs:
 volumes:
   pgdata:
   redisdata:
+  medias_images:
