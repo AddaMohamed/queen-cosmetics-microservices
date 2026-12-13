@@ -70,6 +70,38 @@ services:
       timeout: 3s
       retries: 10
 
+  identite:
+    build: ./services/identite
+    restart: unless-stopped
+    environment:
+      PORT: 8001
+      SERVICE_NOM: identite
+      APP_ENV: local
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY_IDENTITE}
+      APP_URL: ${APP_URL}
+      LOG_CHANNEL: stderr
+      CACHE_STORE: file
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: queen_identite
+      DB_USERNAME: queen_identite
+      DB_PASSWORD: ${DB_PASSWORD_IDENTITE}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      SERVICE_TOKEN: ${SERVICE_TOKEN}
+      MEDIAS_URL: http://medias:8009
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8001/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    # Port interne 8001, non publié.
+
   medias:
     build: ./services/medias
     restart: unless-stopped
