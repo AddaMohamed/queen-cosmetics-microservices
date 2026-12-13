@@ -289,6 +289,36 @@ services:
       retries: 10
     # Port interne 8007, non publié. Appelle medias (images) et catalogue (vérifier un produit).
 
+  finances:
+    build: ./services/finances
+    restart: unless-stopped
+    environment:
+      PORT: 8008
+      SERVICE_NOM: finances
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: ${APP_URL}
+      LOG_CHANNEL: stderr
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: queen_finances
+      DB_USERNAME: queen_finances
+      DB_PASSWORD: ${DB_PASSWORD_FINANCES}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      SERVICE_TOKEN: ${SERVICE_TOKEN}
+      CACHE_STORE: array
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:$${PORT}/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    # Port interne 8008, non publié. N'appelle aucun service : lit les flux queen.commandes et queen.identite.
+
   frontend:
     build: ./frontend
     restart: unless-stopped

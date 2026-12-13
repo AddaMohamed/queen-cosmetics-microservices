@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+>
+    <testsuites>
+        <testsuite name="Feature">
+            <directory>tests/Feature</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>app</directory>
+        </include>
+    </source>
+    <php>
+        <!--
+          Laravel lit $_SERVER AVANT $_ENV. Dans Docker, les variables du service (DB_DATABASE = base de dev,
+          CACHE_STORE = redis) sont déjà dans $_SERVER : on force donc les valeurs de test à la fois dans
+          <server> et <env>. Sinon migrate:fresh efface la base de dev. (TestCase refuse aussi une base sans « _test ».)
+        -->
+        <server name="APP_ENV" value="testing" force="true"/>
+        <server name="DB_CONNECTION" value="pgsql" force="true"/>
+        <server name="DB_DATABASE" value="queen_finances_test" force="true"/>
+        <server name="DB_URL" value="" force="true"/>
+        <server name="CACHE_STORE" value="array" force="true"/>
+        <server name="SESSION_DRIVER" value="array" force="true"/>
+        <server name="QUEUE_CONNECTION" value="sync" force="true"/>
+        <server name="APP_URL" value="http://localhost:8000" force="true"/>
+        <server name="SERVICE_TOKEN" value="jeton-de-test" force="true"/>
+        <server name="SERVICE_NOM" value="finances" force="true"/>
+
+        <env name="APP_ENV" value="testing" force="true"/>
+        <env name="APP_MAINTENANCE_DRIVER" value="file"/>
+        <env name="BCRYPT_ROUNDS" value="4"/>
+        <env name="BROADCAST_CONNECTION" value="null"/>
+        <env name="DB_CONNECTION" value="pgsql" force="true"/>
+        <env name="DB_DATABASE" value="queen_finances_test" force="true"/>
+        <env name="DB_URL" value="" force="true"/>
+        <env name="CACHE_STORE" value="array" force="true"/>
+        <env name="SESSION_DRIVER" value="array" force="true"/>
+        <env name="QUEUE_CONNECTION" value="sync" force="true"/>
+        <env name="APP_URL" value="http://localhost:8000" force="true"/>
+        <env name="SERVICE_TOKEN" value="jeton-de-test" force="true"/>
+        <env name="SERVICE_NOM" value="finances" force="true"/>
+    </php>
+</phpunit>
