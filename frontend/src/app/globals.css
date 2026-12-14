@@ -1709,3 +1709,8 @@ h1,h2,h3{text-wrap:balance}
   .cnav{display:flex;justify-content:center}
   .cnav>span{display:none}
 }
+/* Déconnexion visible en haut de l'espace du personnel (l'icône du menu passait inaperçue) */
+.staff-top-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-left:auto}
+.staff-top button{display:flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#b42318;font:600 13.5px var(--sans);cursor:pointer}
+.staff-top button:hover{background:#fef3f2}
+.staff-top button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}

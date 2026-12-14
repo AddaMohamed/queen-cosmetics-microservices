@@ -80,7 +80,10 @@ export default function StaffShell({ roles, logo, children }) {
       <div className="staff-main">
         <header className="staff-top">
           <span>{current ? <>{current[0]} <i aria-hidden="true">/</i> <strong>{current[2]}</strong></> : null}</span>
-          <Link href="/" target="_blank" rel="noopener">Voir la boutique ↗</Link>
+          <div className="staff-top-actions">
+            <Link href="/" target="_blank" rel="noopener">Voir la boutique ↗</Link>
+            {me && <button type="button" onClick={onLogout}><Icon name="logout" />Déconnexion</button>}
+          </div>
         </header>
         <RequireRole roles={roles}><div className="staff">{children}</div></RequireRole>
       </div>
