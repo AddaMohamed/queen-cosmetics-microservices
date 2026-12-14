@@ -1,0 +1,34 @@
+# Suivi des conteneurs pour le Grafana installé sur Windows : cAdvisor mesure, Prometheus (port 9090, ce PC seulement) garde.
+#   docker compose -f docker-compose.outils.yml up -d
+# Dans Grafana : source Prometheus http://localhost:9090, puis importer outils/grafana/serveur.json.
+name: queen-outils
+
+services:
+  prometheus:
+    image: prom/prometheus:v2.53.2
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=15d
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./outils/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+
+  cadvisor:
+    image: ghcr.io/google/cadvisor:v0.61.1
+    restart: unless-stopped
+    privileged: true
+    cgroup: host
+    devices:
+      - /dev/kmsg
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+volumes:
+  prometheus_data:
