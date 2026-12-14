@@ -1691,3 +1691,17 @@ h1,h2,h3{text-wrap:balance}
   .hm-quotes blockquote{font-size:13px}
   .hm-names span{font-size:19px}
 }
+
+/* Connexion et inscription sur téléphone : plus compactes, plus lisibles (à la fin pour passer devant le reste) */
+@media (max-width:480px){
+  .login-split{min-height:0;grid-template-rows:104px auto;border-radius:0;background:none}
+  .login-pane{padding:14px 16px 4px}
+  .login-card{padding:20px 18px 18px;background:#fff;border:1px solid var(--line)}
+  .login-card h1{font-size:23px;letter-spacing:.08em}
+  .login-sub{margin-bottom:12px;font-size:13px;color:var(--ink)}
+  .login-form{gap:6px}
+  .login-form label{margin-top:4px;font-size:13px}
+  .login-form input{padding:10px 12px;border-color:#bdb6b8}
+  .login-submit{margin-top:10px;padding:13px}
+  .login-switch{margin-top:14px;font-size:13px}
+}
