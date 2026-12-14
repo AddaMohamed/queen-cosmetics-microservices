@@ -16,11 +16,10 @@ export default function PackBuy({ pack }) {
 
   return (
     <>
-      {pack.stock <= 0 && <span className="status out">Pack indisponible pour le moment</span>}
       {pack.stock > 0 && pack.stock <= 5 && <span className="status low">Plus que {pack.stock} en stock</span>}
-      <div className="pd-add">
-        <QuantityInput value={qty} max={max} onChange={setQty} disabled={max <= 0} />
-        <button type="button" onClick={add} disabled={max <= 0}>{max > 0 ? 'Ajouter' : 'Indisponible'}</button>
+      <div className="pp-buy">
+        {max > 0 && <QuantityInput value={qty} max={max} onChange={setQty} />}
+        <button type="button" className="pp-add" onClick={add} disabled={max <= 0}>{max > 0 ? 'Ajouter au panier' : 'Indisponible'}</button>
       </div>
       <FormError message={notice?.ok ? '' : notice?.message} success={notice?.ok ? notice.message : ''} />
     </>

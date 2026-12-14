@@ -41,11 +41,14 @@ export default function CartPage() {
 
   if (!hydrated) return <p className="loading-line">Chargement du panier…</p>;
 
+  const count = items.reduce((s, i) => s + i.quantity, 0);
+
   return (
-    <>
-      <div className="page-head">
+    <div className="ct">
+      <header className="ct-head">
         <h1 className="h-serif">Mon panier</h1>
-      </div>
+        {items.length > 0 && <span>{count} article{count > 1 ? 's' : ''}</span>}
+      </header>
       {notices.map((n) => <p key={n} className="error-text form-error" role="status">{n}</p>)}
 
       {items.length === 0 ? (
@@ -56,14 +59,12 @@ export default function CartPage() {
           <Button href="/products">Découvrir la collection</Button>
         </div>
       ) : (
-        <div className="cart-layout">
+        <div className="ct-layout">
           <div>
-            <div className="cart-list">
+            <ul className="ct-list">
               {items.map((i) => <CartLine key={lineKey(i)} item={i} onQuantity={(n) => setQuantity(lineKey(i), n)} onRemove={() => remove(lineKey(i))} />)}
-            </div>
-            <div className="clear-form">
-              <button type="button" className="link-remove" onClick={() => window.confirm('Vider le panier ?') && clear()}>Vider le panier</button>
-            </div>
+            </ul>
+            <button type="button" className="ct-link ct-clear" onClick={() => window.confirm('Vider le panier ?') && clear()}>Vider le panier</button>
           </div>
 
           <CartSummary items={items} user={user} checked={checked} />
@@ -71,13 +72,13 @@ export default function CartPage() {
       )}
 
       {items.length > 0 && suggestions.length > 0 && (
-        <section className="cart-suggest">
+        <section className="ct-more">
           <h2 className="pc-row-title">Vous aimerez aussi</h2>
           <div className="pgrid">
             {suggestions.map((p) => <ProductCard key={p.id} product={p} />)}
           </div>
         </section>
       )}
-    </>
+    </div>
   );
 }

@@ -55,13 +55,16 @@ export default function AccountPage() {
     <>
       <ProfilePhoto profile={profile} onChange={photoChanged} />
 
+      <section className="pf-sec">
+        <div className="pf-sec-head">
+          <h2>Informations personnelles</h2>
+          <p>Utilisées pour vos commandes et la livraison.</p>
+        </div>
       {!editing ? (
-        <section className="pf-card">
+        <div className="pf-card">
           <div className="pf-card-head">
-            <h2>Informations personnelles</h2>
             <button type="button" className="pf-edit" onClick={() => { details.reset(); setEditing(true); }}>
               Modifier
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="m13.5 6.5 4 4" /></svg>
             </button>
           </div>
           <dl className="pf-info">
@@ -72,10 +75,9 @@ export default function AccountPage() {
             <Info label="Adresse" value={profile.address} />
           </dl>
           <FormError success={details.success} />
-        </section>
+        </div>
       ) : (
       <form className="pf-form pf-card" onSubmit={save} noValidate>
-        <div className="pf-card-head"><h2>Modifier mes informations</h2></div>
         <PfField id="nom" label="Nom complet" error={errors.nom}>
           <input id="nom" type="text" autoComplete="name" value={form.nom} onChange={set('nom')} required />
         </PfField>
@@ -97,6 +99,7 @@ export default function AccountPage() {
         </div>
       </form>
       )}
+      </section>
 
       <DeleteAccount />
     </>

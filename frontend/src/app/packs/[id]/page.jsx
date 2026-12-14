@@ -3,8 +3,6 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import ScrollTop from '@/components/layout/ScrollTop';
-import Thumb from '@/components/ui/Thumb';
-import TrustBadges from '@/components/ui/TrustBadges';
 import { money } from '@/lib/format';
 import { apiGet } from '@/lib/serverApi';
 import PackBuy from './PackBuy';
@@ -19,7 +17,7 @@ export default function PackPage({ params }) {
   return (
     <>
       <ScrollTop />
-      <Suspense fallback={<div className="pd-hero"><div className="skeleton" style={{ height: 420 }} /><div className="skeleton" style={{ height: 420 }} /></div>}>
+      <Suspense fallback={<div className="pp-hero"><div className="skeleton" style={{ height: 420 }} /><div className="skeleton" style={{ height: 420 }} /></div>}>
         <PackDetail params={params} />
       </Suspense>
     </>
@@ -34,42 +32,44 @@ async function PackDetail({ params }) {
 
   return (
     <>
-      <div className="pd-hero">
-        <div className="pd-gallery">
-          <div className="pd-main">
-            <div className="pd-image" style={{ background: p.background }}>
-              {p.image_url && <Image src={p.image_url} alt={p.name} fill sizes="(max-width: 860px) 100vw, 40vw" priority />}
-            </div>
-          </div>
+      <nav className="pp-crumbs" aria-label="Fil d'Ariane">
+        <Link href="/">Accueil</Link>
+        <Link href="/packs">Les Packs</Link>
+        <span aria-current="page">{p.name}</span>
+      </nav>
+
+      <div className="pp-hero">
+        <div className="pk-stage" aria-hidden="true">
+          {p.products.map((it) => (
+            <span key={it.id}>{it.image_url && <Image src={it.image_url} alt="" fill sizes="(max-width: 900px) 33vw, 200px" priority />}</span>
+          ))}
         </div>
-        <div className="pd-info">
-          <h1 className="pd-name">{p.name}</h1>
-          {p.description && <p>{p.description}</p>}
-          <TrustBadges />
-          <div className="pd-buy-info">
-            <div className="pd-price">
-              {p.value > p.price && <del>{money(p.value)}</del>}
-              <strong>{money(p.price)}</strong>
-            </div>
+
+        <div className="pp-info">
+          <span className="pp-brand">Pack · {p.products.length} produits</span>
+          <h1 className="pp-name">{p.name}</h1>
+          {p.description && <p className="pk-desc">{p.description}</p>}
+          <div className="pk-total">
+            <strong>{money(p.price)}</strong>
+            {p.value > p.price && <del>{money(p.value)}</del>}
+            {p.value > p.price && <span>-{money(p.value - p.price)}</span>}
           </div>
           <PackBuy pack={p} />
+
+          <h2 className="pk-in-title">Dans ce pack</h2>
+          <ul className="pk-in">
+            {p.products.map((it) => (
+              <li key={it.id}>
+                <Link href={`/products/${it.id}`}>
+                  <span className="pk-in-img">{it.image_url && <Image src={it.image_url} alt="" fill sizes="56px" />}</span>
+                  <span className="pk-in-name">{it.name}{it.quantity > 1 && ` × ${it.quantity}`}</span>
+                  <small>{money(it.price)}</small>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
-
-      <section className="pd-section">
-        <h2>Produits du pack</h2>
-        <ul className="pack-items">
-          {p.products.map((it) => (
-            <li key={it.id}>
-              <Link href={`/products/${it.id}`}>
-                <Thumb src={it.image_url} name={it.name} size="sm" />
-                <span>{it.name}{it.quantity > 1 && ` × ${it.quantity}`}</span>
-                <small>{money(it.price)}</small>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
     </>
   );
 }

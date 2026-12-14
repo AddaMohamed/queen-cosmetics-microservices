@@ -6,7 +6,7 @@ import FormError from '@/components/ui/FormError';
 import Modal from '@/components/ui/Modal';
 import { ActiveField, StatePill, useBarEditor } from './parts';
 
-const EMPTY = { texte: '', lien: '', couleur_fond: '#725A65', couleur_texte: '#FFFFFF', date_debut: '', date_fin: '', est_actif: true };
+const EMPTY = { texte: '', lien: '', couleur_fond: '#18181B', couleur_texte: '#FFFFFF', date_debut: '', date_fin: '', est_actif: true };
 
 // <input type="datetime-local"> ↔ ISO (le navigateur gère le fuseau, Laravel le convertit)
 const pad = (n) => String(n).padStart(2, '0');

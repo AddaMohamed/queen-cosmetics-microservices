@@ -54,14 +54,17 @@ export default function AccountMenu({ me, pathname }) {
           <>
             <div className="cnav-user">
               <Avatar src={me.image_url} name={me.name} className="cnav-avatar" />
-              <span className="cnav-email">{me.email}</span>
+              <span className="cnav-who">
+                {me.name && <strong>{me.name}</strong>}
+                <span title={me.email}>{me.email}</span>
+              </span>
             </div>
             {isClient && (
               <Link href="/profile" className="cnav-item" onClick={() => setOpen(false)}>
                 <NavIcon name="account" /> Profil
               </Link>
             )}
-            <button type="button" className="cnav-item" onClick={onLogout}>
+            <button type="button" className="cnav-item cnav-logout" onClick={onLogout}>
               <NavIcon name="logout" /> Déconnexion
             </button>
           </>

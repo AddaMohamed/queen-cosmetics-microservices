@@ -2,8 +2,8 @@ import Field from '@/components/ui/Field';
 
 export default function ShippingFields({ form, set, errors }) {
   return (
-    <section className="panel">
-      <h3>Adresse de livraison</h3>
+    <section className="ck-sec">
+      <h2>Adresse de livraison</h2>
       <div className="ship-form">
         <Field id="nom" label="Nom du destinataire" value={form.nom} onChange={set('nom')} error={errors.nom} type="text" autoComplete="name" required />
         <div className="row2">

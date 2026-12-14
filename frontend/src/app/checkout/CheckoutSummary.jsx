@@ -2,18 +2,21 @@ import Button from '@/components/ui/Button';
 import FormError from '@/components/ui/FormError';
 import { money } from '@/lib/format';
 
-/** Total, case « +18 » (revérifiée par Laravel) et envoi. ready = panier revérifié par l'API. */
-export default function CheckoutSummary({ total, adult, onAdult, adultError, error, sending, ready }) {
+/** Articles (children), total, case « +18 » (revérifiée par Laravel) et envoi. ready = panier revérifié par l'API. */
+export default function CheckoutSummary({ children, total, adult, onAdult, adultError, error, sending, ready }) {
   return (
-    <aside className="summary">
-      <h3 className="h-serif">Total à payer</h3>
-      <div className="total"><span>À la livraison</span><strong>{money(total)}</strong></div>
-      <label className="check">
+    <aside className="ct-sum">
+      <h2>Votre commande</h2>
+      {children}
+      <dl>
+        <div><dt>Livraison</dt><dd className="ct-free">Offerte</dd></div>
+        <div className="ct-total"><dt>À la livraison</dt><dd>{money(total)}</dd></div>
+      </dl>
+      <label className="ck-adult">
         <input type="checkbox" checked={adult} onChange={onAdult} />
-        <span className="box" />
-        <span className="check-txt"><b>+18</b>Je confirme avoir 18 ans ou plus.</span>
+        <span>Je confirme avoir 18 ans ou plus.</span>
       </label>
-      {adultError && <span className="error-text" style={{ color: '#ffb4ab' }}>{adultError}</span>}
+      {adultError && <span className="error-text">{adultError}</span>}
       <FormError message={error} />
       <Button type="submit" block loading={sending} disabled={!ready || sending}>
         {sending ? 'Envoi…' : 'Valider ma commande'}

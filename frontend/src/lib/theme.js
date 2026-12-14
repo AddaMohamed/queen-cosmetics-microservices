@@ -32,7 +32,7 @@ export const WIDTHS = {
 /** Hauteur du bandeau d'accueil : css = ordinateur (suit la largeur de l'écran), mobile = téléphone */
 export const BANNER_HEIGHTS = {
   compact: { label: 'Compact', css: 'clamp(160px,20vw,380px)', mobile: '220px' },
-  normal: { label: 'Normal (actuel)', css: 'clamp(224px,28vw,544px)', mobile: '300px' },
+  normal: { label: 'Normal (actuel)', css: 'clamp(260px,34vw,660px)', mobile: '340px' },
   tall: { label: 'Haut', css: 'clamp(280px,36vw,700px)', mobile: '400px' },
 };
 

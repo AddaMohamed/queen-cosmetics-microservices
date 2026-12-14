@@ -17,7 +17,7 @@ export default function ProductPage({ params }) {
   return (
     <>
       <ScrollTop />
-      <Suspense fallback={<div className="pd-hero"><div className="skeleton" style={{ height: 520 }} /><div className="skeleton" style={{ height: 520 }} /></div>}>
+      <Suspense fallback={<div className="pp-hero"><div className="skeleton" style={{ height: 520 }} /><div className="skeleton" style={{ height: 520 }} /></div>}>
         <ProductDetail params={params} />
       </Suspense>
     </>
@@ -38,31 +38,33 @@ async function ProductDetail({ params }) {
 
   return (
     <>
-      <ProductHero product={p} reviews={reviews || []} moreHref={similar.length ? '#similaires' : '#description'} />
+      <nav className="pp-crumbs" aria-label="Fil d'Ariane">
+        <Link href="/">Accueil</Link>
+        {p.category && <Link href={`/products?cat=${encodeURIComponent(p.category)}`}>{p.category}</Link>}
+        <span aria-current="page">{p.name}</span>
+      </nav>
 
-      <section className="pd-section" id="description">
-        <h2>Description</h2>
-        <p>{p.details || 'Description à venir.'}</p>
-      </section>
-
-      {about.length > 0 && (
-        <section className="pd-section">
-          <h2>À propos</h2>
-          <dl className="pd-about">
+      <ProductHero product={p}>
+        <section className="pp-desc" id="description">
+          <h2>Description</h2>
+          <p>{p.details || 'Description à venir.'}</p>
+        </section>
+        {about.length > 0 && (
+          <dl className="pp-about">
             {about.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
           </dl>
-        </section>
-      )}
+        )}
+      </ProductHero>
+
+      <Reviews productId={p.id} reviews={reviews || []} rating={p.rating} count={p.rating_count} />
 
       {similar.length > 0 && (
-        <section className="pd-section" id="similaires">
+        <section className="pp-similar" id="similaires">
           <h2>Vous aimerez aussi</h2>
           <div className="pgrid">{similar.map((s) => <ProductCard key={s.id} product={s} />)}</div>
           {found.length > 6 && p.category && <Link href={moreUrl} className="see-more">Voir plus &gt;</Link>}
         </section>
       )}
-
-      <Reviews productId={p.id} reviews={reviews || []} />
     </>
   );
 }

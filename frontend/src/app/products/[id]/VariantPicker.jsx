@@ -10,13 +10,13 @@ export default function VariantPicker({ variants, selected, onSelect, productNam
   return (
     <>
       {colors.length > 0 && (
-        <div className="pd-option">
-          <span className="pd-label">Couleurs :</span>
+        <div className="pp-option">
+          <span className="pp-label">Couleur</span>
           {colors.map((v) => (
             <button
               key={v.id}
               type="button"
-              className={`pd-swatch${on(v) ? ' on' : ''}${v.stock > 0 ? '' : ' soldout'}`}
+              className={`pp-swatch${on(v) ? ' on' : ''}${v.stock > 0 ? '' : ' soldout'}`}
               style={{ background: v.color }}
               onClick={() => onSelect(v)}
               aria-label={`Couleur ${v.color}`}
@@ -27,10 +27,10 @@ export default function VariantPicker({ variants, selected, onSelect, productNam
       )}
 
       {sizes.length > 0 && (
-        <div className="pd-option">
-          <span className="pd-label">Taille :</span>
+        <div className="pp-option">
+          <span className="pp-label">Taille</span>
           {sizes.map((v) => (
-            <button key={v.id} type="button" className={`pd-size${on(v) ? ' on' : ''}${v.stock > 0 ? '' : ' soldout'}`} onClick={() => onSelect(v)} aria-pressed={on(v)}>
+            <button key={v.id} type="button" className={`pp-size${on(v) ? ' on' : ''}${v.stock > 0 ? '' : ' soldout'}`} onClick={() => onSelect(v)} aria-pressed={on(v)}>
               {v.size}
             </button>
           ))}
@@ -38,7 +38,7 @@ export default function VariantPicker({ variants, selected, onSelect, productNam
       )}
 
       {selected && (
-        <p className="pd-chosen"><strong>{productName}</strong> <VariantTag color={selected.color} size={selected.size} /></p>
+        <p className="pp-chosen"><strong>{productName}</strong> <VariantTag color={selected.color} size={selected.size} /></p>
       )}
     </>
   );

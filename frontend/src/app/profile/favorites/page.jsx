@@ -24,7 +24,7 @@ export default function FavoritesPage() {
 
   return (
     <>
-      <h1 className="pf-title">Mon favoris</h1>
+      <h1 className="pf-title">Mes favoris</h1>
       <FormError message={loadError} />
 
       {!products && <p className="loading-line">Chargement…</p>}

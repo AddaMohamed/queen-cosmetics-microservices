@@ -37,7 +37,7 @@ export default function ReportPage() {
 
   return (
     <>
-      <h1 className="pf-title">Report</h1>
+      <h1 className="pf-title">Signaler un problème</h1>
       <form className="pf-form" onSubmit={ask} noValidate>
         <div className="pf-field">
           <label htmlFor="sujet">Sujet</label>

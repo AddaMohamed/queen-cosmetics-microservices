@@ -13,7 +13,7 @@ import { useSubmit } from '@/lib/useSubmit';
 import PackLookFields from './packs-manager/PackLookFields';
 import PackProductsPicker from './packs-manager/PackProductsPicker';
 
-const EMPTY = { nom: '', description: '', prix_promo: '', couleur_fond: '#735A65', couleur_texte: '#FFFFFF', texte_bouton: 'Voir le pack', est_actif: true };
+const EMPTY = { nom: '', description: '', prix_promo: '', couleur_fond: '#18181B', couleur_texte: '#FFFFFF', texte_bouton: 'Voir le pack', est_actif: true };
 
 export default function PacksManager() {
   const [packs, setPacks] = useState(null);
