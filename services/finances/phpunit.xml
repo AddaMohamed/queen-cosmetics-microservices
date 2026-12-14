@@ -21,6 +21,7 @@
           <server> et <env>. Sinon migrate:fresh efface la base de dev. (TestCase refuse aussi une base sans « _test ».)
         -->
         <server name="APP_ENV" value="testing" force="true"/>
+        <server name="APP_DEBUG" value="false" force="true"/>
         <server name="DB_CONNECTION" value="pgsql" force="true"/>
         <server name="DB_DATABASE" value="queen_finances_test" force="true"/>
         <server name="DB_URL" value="" force="true"/>

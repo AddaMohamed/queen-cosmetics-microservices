@@ -278,7 +278,7 @@ services:
       PORT: 8009
       SERVICE_NOM: medias
       APP_ENV: local
-      APP_DEBUG: "true"
+      APP_DEBUG: "false"
       # Adresse de la GATEWAY : sert à construire l'URL des images (http://localhost:8000/images/...).
       APP_URL: ${APP_URL}
       LOG_CHANNEL: stderr
@@ -299,7 +299,7 @@ services:
       PORT: 8007
       SERVICE_NOM: contenu
       APP_ENV: local
-      APP_DEBUG: "true"
+      APP_DEBUG: "false"
       # Adresse de la GATEWAY : sert à construire l'URL des images (http://localhost:8000/images/...).
       APP_URL: ${APP_URL}
       LOG_CHANNEL: stderr
@@ -334,7 +334,7 @@ services:
       PORT: 8008
       SERVICE_NOM: finances
       APP_ENV: local
-      APP_DEBUG: "true"
+      APP_DEBUG: "false"
       APP_URL: ${APP_URL}
       LOG_CHANNEL: stderr
       DB_CONNECTION: pgsql
@@ -394,7 +394,7 @@ services:
       PORT: 8000
       SERVICE_NOM: modele
       APP_ENV: local
-      APP_DEBUG: "true"
+      APP_DEBUG: "false"
       APP_URL: ${APP_URL}
       LOG_CHANNEL: stderr
       DB_CONNECTION: pgsql

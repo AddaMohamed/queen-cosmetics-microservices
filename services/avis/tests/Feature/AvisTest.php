@@ -85,6 +85,15 @@ class AvisTest extends TestCase
         $this->getJson('/api/admin/reports', $this->admin())->assertJsonPath('0.author', 'Sara Test')->assertJsonPath('0.subject', 'Colis');
     }
 
+    public function test_la_limite_des_reclamations_est_par_client(): void
+    {
+        foreach (range(1, 5) as $i) {
+            $this->postJson('/api/reports', ['sujet' => 'Colis', 'message' => 'Abîmé'], $this->client(1));
+        }
+        $this->postJson('/api/reports', ['sujet' => 'Colis', 'message' => 'Abîmé'], $this->client(1))->assertStatus(429);
+        $this->postJson('/api/reports', ['sujet' => 'Colis', 'message' => 'Abîmé'], $this->client(2))->assertStatus(201);
+    }
+
     public function test_evenements_utilisateur(): void
     {
         $this->approve($this->review());

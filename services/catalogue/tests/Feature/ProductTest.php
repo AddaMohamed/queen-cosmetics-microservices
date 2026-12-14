@@ -76,6 +76,7 @@ class ProductTest extends TestCase
         $this->getJson("/api/products/{$p->id}")->assertNotFound()->assertExactJson(['message' => 'Élément introuvable.']);
         $this->getJson('/api/products/999999')->assertNotFound();
         $this->getJson('/api/products/abc')->assertNotFound();
+        $this->getJson('/api/products/99999999999999999999999')->assertNotFound();
         $this->getJson('/api/products')->assertJsonCount(0);
     }
 

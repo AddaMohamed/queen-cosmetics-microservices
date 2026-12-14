@@ -25,6 +25,14 @@ return Application::configure(basePath: dirname(__DIR__))
             'service.token' => JetonService::class,
         ]);
         $middleware->append(SecurityHeaders::class);
+
+        // Seule la Gateway nous joint et elle ÉCRASE X-Forwarded-For : sans cela, throttle:120,1
+        // compte l'IP de la Gateway et 120 requêtes bloquent la boutique pour tout le monde.
+        $middleware->trustProxies(
+            at: '*',
+            headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_HOST
+                | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO,
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Un service ne répond qu'en JSON (format d'erreur Laravel, messages du projet actuel).

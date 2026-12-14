@@ -82,6 +82,19 @@ class AuthTest extends TestCase
         $this->assertSame(0, $user->tokens()->count());
     }
 
+    public function test_the_signup_limit_is_per_client_ip_not_for_everyone(): void
+    {
+        $signup = fn (string $ip, int $n) => $this->postJson('/api/auth/register', [
+            'nom' => 'Client Test', 'email' => "c{$n}@test.ma", 'password' => self::PASSWORD, 'password_confirmation' => self::PASSWORD,
+        ], ['X-Forwarded-For' => $ip]);
+
+        foreach (range(1, 10) as $n) {
+            $signup('10.0.0.1', $n)->assertCreated();
+        }
+        $signup('10.0.0.1', 11)->assertStatus(429);
+        $signup('10.0.0.2', 12)->assertCreated();
+    }
+
     public function test_the_password_never_leaves_the_api(): void
     {
         $user = $this->user();
