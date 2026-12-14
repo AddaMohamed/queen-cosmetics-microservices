@@ -21,7 +21,8 @@ class SecurityHeaders
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
 
-        if ($request->is('api/*') && $request->user()) {
+        // Pas de garde Laravel ici : le client connecté se reconnaît à l'en-tête de la Gateway
+        if ($request->is('api/*') && $request->header('X-User-Id')) {
             $response->headers->set('Cache-Control', 'no-store, private');
         }
 

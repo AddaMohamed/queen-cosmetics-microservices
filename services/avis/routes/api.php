@@ -15,7 +15,7 @@ Route::middleware(['role:client', 'throttle:api'])->group(function () {
     Route::post('/products/{product}/reviews', [ReviewController::class, 'store']);
     Route::get('/products/{product}/reviews/mine', [ReviewController::class, 'mine']);
     Route::delete('/products/{product}/reviews/mine', [ReviewController::class, 'destroyMine']);
-    Route::post('/reports', [ReportController::class, 'store'])->middleware('throttle:5,1,reports');
+    Route::post('/reports', [ReportController::class, 'store'])->middleware('throttle:reports');
 });
 
 Route::middleware(['role:admin', 'throttle:api'])->prefix('admin')->group(function () {

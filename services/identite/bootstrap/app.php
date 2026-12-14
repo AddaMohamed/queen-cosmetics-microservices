@@ -24,8 +24,13 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['role' => EnsureRole::class]);
         $middleware->append(SecurityHeaders::class);
-        // Derrière la Gateway, l'IP du client arrive dans X-Forwarded-For (sert au blocage par IP)
-        $middleware->trustProxies(at: env('TRUSTED_PROXIES'));
+        // Seule la Gateway nous joint (réseau Docker) et elle ÉCRASE X-Forwarded-For : sans cela,
+        // tous les clients ont l'IP de la Gateway et partagent les limites par IP (inscription, connexion).
+        $middleware->trustProxies(
+            at: '*',
+            headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_HOST
+                | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO,
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // L'API répond toujours en JSON (jamais de page HTML d'erreur)
