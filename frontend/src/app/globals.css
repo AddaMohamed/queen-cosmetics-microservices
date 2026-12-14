@@ -1585,11 +1585,12 @@ h1,h2,h3{text-wrap:balance}
   .hm-quotes figure{width:250px}
 }
 @media (max-width:480px){.hm-services li{flex-direction:column;align-items:flex-start;gap:6px}}
-/* Animations réduites : les bandes deviennent des listes qui passent à la ligne */
+/* Les bandes d'avis et de marques défilent aussi avec « réduire les animations » (souvent activé sur les
+   téléphones par l'économie d'énergie) : sinon tout s'empile. Un appui ou un survol les met en pause. */
 @media (prefers-reduced-motion:reduce){
-  .hm-marquee{mask-image:none}
-  .hm-marquee>div{flex:1 1 auto;flex-wrap:wrap;justify-content:center}
-  .hm-marquee>div[aria-hidden]{display:none}
+  .hm-marquee>div{animation:marquee 45s linear infinite!important}
+  .hm-names>div{animation-duration:60s!important}
+  .hm-marquee:hover>div,.hm-marquee:focus-within>div,.hm-marquee:active>div{animation-play-state:paused!important}
 }
 .hm-spot-img img{object-fit:contain;mix-blend-mode:multiply}
 /* Espace du personnel (refait) : menu clair par groupes, fond gris, cartes blanches */
@@ -1651,4 +1652,42 @@ h1,h2,h3{text-wrap:balance}
   .staff-top{min-height:48px;padding:0 16px}
   .staff-main{padding:0 0 40px}
   .staff{padding:0 16px}
+}
+
+/* Petits téléphones : les 8 icônes de la barre tiennent dans 360 px (hauteur tactile 44 px gardée) */
+@media (max-width:400px){.cnav{padding:0 4px;gap:0}.cnav-link{min-width:40px;padding:0 4px}.cnav-lang{width:40px}}
+/* iPhone zoome sur tout champ écrit en moins de 16 px */
+@media (pointer:coarse){input,select,textarea{font-size:16px!important}}
+
+/* Téléphone : les rangées restent des rangées qu'on fait glisser au doigt (la liste complète d'une catégorie reste en grille) */
+@media (max-width:760px){
+  .pgrid:not(.shop>.pgrid),.pack-grid,.hm-services,.guide-cards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:8px;scrollbar-width:none}
+  .pgrid:not(.shop>.pgrid)>*,.pack-grid>*,.hm-services>li,.guide-cards>*{flex:none;scroll-snap-align:start}
+  .pgrid:not(.shop>.pgrid)>*{width:42%}
+  .pack-grid>*{width:68%}
+  .pk-body{gap:6px;padding:12px}
+  .pk-name{font-size:15px}
+  .pk-sum,.pk-list{font-size:12px}
+  .pk-price b{font-size:16px}
+  .pk-cta{padding:10px 12px;font-size:13px}
+  .brand-bar{padding:10px;font-size:22px}
+  .guide{grid-template-columns:minmax(0,1fr)}
+  .guide-cards>*{width:96px;min-height:108px;padding:10px;font-size:12.5px}
+  .guide-card svg{width:40px;height:40px}
+  .hm-services{gap:22px;margin-bottom:28px;padding-bottom:14px}
+  .hm-services li{flex-direction:row;align-items:center;gap:8px;white-space:nowrap}
+  .hm-services svg{width:22px;height:22px}
+  .hm-services strong{font-size:12.5px}
+  .hm-services small{font-size:11.5px}
+  /* Composants un peu plus petits */
+  .pc-link{padding:10px}
+  .pc-img{margin:0 0 8px}
+  .pc-name{font-size:12.5px}
+  .pc-price{padding-top:6px;font-size:14px}
+  .pc-row{margin-bottom:24px}
+  .pc-row-title,.packs-head h2,.guide h2,.hm>h2{margin-bottom:12px;font-size:19px}
+  .packs-section{margin:28px 0;padding:22px 0}
+  .hm-quotes figure{width:220px;padding:16px;gap:8px}
+  .hm-quotes blockquote{font-size:13px}
+  .hm-names span{font-size:19px}
 }
