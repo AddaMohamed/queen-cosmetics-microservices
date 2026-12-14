@@ -14,4 +14,5 @@ export const HOME_DEFAULTS = {
   reviews_visible: true,
   reviews_title: 'Ce que nos clients en disent',
   brands_visible: true,
+  brands: null,
 };

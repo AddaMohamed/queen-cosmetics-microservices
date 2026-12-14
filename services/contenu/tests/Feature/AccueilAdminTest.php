@@ -33,6 +33,17 @@ class AccueilAdminTest extends TestCase
         $this->commeAdmin()->putJson('/api/admin/home', ['reviews_title' => 'Avis'])->assertJsonPath('home.spotlight_product_id', 5);
     }
 
+    public function test_marques_gerees_par_l_admin(): void
+    {
+        $this->getJson('/api/home')->assertJsonPath('brands', null);
+
+        $marques = [['name' => 'Dior', 'active' => '1'], ['name' => 'MAC', 'active' => '0']];
+        $this->commeAdmin()->putJson('/api/admin/home', ['brands' => $marques])->assertOk()
+            ->assertJsonPath('home.brands', [['name' => 'Dior', 'active' => true], ['name' => 'MAC', 'active' => false]]);
+
+        $this->commeAdmin()->putJson('/api/admin/home', ['brands' => []])->assertJsonPath('home.brands', []);
+    }
+
     public static function donneesInvalides(): array
     {
         return [
@@ -40,6 +51,7 @@ class AccueilAdminTest extends TestCase
             'titre vide' => [['reviews_title' => ''], 'reviews_title'],
             'service sans texte' => [['services' => array_fill(0, 4, ['title' => 'A', 'text' => ''])], 'services.0.text'],
             'trois services' => [['services' => array_fill(0, 3, ['title' => 'A', 'text' => 'B'])], 'services'],
+            'marque en double' => [['brands' => [['name' => 'Dior', 'active' => true], ['name' => 'dior', 'active' => true]]], 'brands.0.name'],
             'produit inconnu' => [['spotlight_product_id' => 99], 'spotlight_product_id'],
         ];
     }

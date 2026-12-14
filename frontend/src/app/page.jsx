@@ -23,16 +23,17 @@ async function HomeContent() {
   // Produit choisi par l'admin ; s'il a disparu du catalogue, on revient au choix automatique
   const star = best.find((p) => p.id === home.spotlight_product_id) || best.find((p) => p.in_stock && p.rating_count > 0);
   const starQuote = star && home.spotlight_visible ? (await apiGet(`/products/${star.id}/reviews`).catch(() => []))?.find((r) => r.rating >= 4 && r.comment) : undefined;
-  const brands = [...new Set((products || []).map((p) => p.brand).filter(Boolean))];
+  // Liste gérée par l'admin ; tant qu'il n'en a pas enregistré, les marques du catalogue
+  const brands = home.brands ? home.brands.filter((b) => b.active).map((b) => b.name) : [...new Set((products || []).map((p) => p.brand).filter(Boolean))];
 
   return (
     <>
       <AdsCarousel ads={ads || []} />
-      {home.services_visible && <Services items={home.services} />}
+      {home.brands_visible && brands.length > 0 && <Brands brands={brands} />}
       <ProductsBrowser products={products || []} categories={categories || []} packs={packs || []} guidance />
       {home.spotlight_visible && star && <Spotlight product={star} quote={starQuote} label={home.spotlight_label} color={home.spotlight_color} />}
       {home.reviews_visible && quotes.length >= 3 && <Testimonials title={home.reviews_title} quotes={quotes.slice(0, 10)} />}
-      {home.brands_visible && brands.length >= 4 && <Brands brands={brands} />}
+      {home.services_visible && <Services items={home.services} />}
     </>
   );
 }

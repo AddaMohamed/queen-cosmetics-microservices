@@ -27,6 +27,7 @@ class HomeSetting extends Model
         'reviews_visible'      => true,
         'reviews_title'        => 'Ce que nos clients en disent',
         'brands_visible'       => true,
+        'brands'               => null,   // null = les marques des produits du catalogue
     ];
 
     protected function casts(): array

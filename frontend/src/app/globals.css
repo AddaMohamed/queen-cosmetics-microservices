@@ -1700,3 +1700,12 @@ h1,h2,h3{text-wrap:balance}
   .login-submit{margin-top:10px;padding:13px}
   .login-switch{margin-top:14px;font-size:13px}
 }
+/* « Le mieux noté » : le fond prend toute la largeur, le contenu garde sa place et sa hauteur */
+.hm-spot{border-radius:0;box-shadow:0 0 0 100vmax var(--spot,#f1f1f3);clip-path:inset(0 -100vmax)}
+/* Publicité : toute la largeur, collée sous la barre (elle défile avec la page) */
+.ads,.sk-ads{width:100vw;max-width:none;margin-top:0;margin-left:calc(50% - 50vw);border-radius:0}
+/* Barre sur téléphone : icônes et compte centrés (la première colonne est vide depuis le retrait du bouton Langue) */
+@media (max-width:760px){
+  .cnav{display:flex;justify-content:center}
+  .cnav>span{display:none}
+}

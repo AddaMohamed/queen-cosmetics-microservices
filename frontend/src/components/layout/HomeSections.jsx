@@ -28,7 +28,7 @@ export function Services({ items }) {
 
 export function Spotlight({ product: p, quote, label, color }) {
   return (
-    <section className="hm hm-spot" aria-labelledby="hm-spot" style={{ background: color }}>
+    <section className="hm hm-spot" aria-labelledby="hm-spot" style={{ background: color, '--spot': color }}>
       <div className="hm-spot-img">
         {p.image_url ? <Image src={p.image_url} alt={p.name} fill sizes="(max-width: 900px) 90vw, 560px" /> : <span className="ph" aria-hidden="true">{initial(p.name)}</span>}
       </div>

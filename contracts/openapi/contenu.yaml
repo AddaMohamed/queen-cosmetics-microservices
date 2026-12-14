@@ -103,7 +103,7 @@ paths:
              spotlight_product_id|null (null = le mieux noté), spotlight_color, reviews_visible, reviews_title, brands_visible}
   /api/admin/home:
     put:
-      summary: "Admin. Les clés envoyées remplacent les anciennes. Titres 80 car. ; service : titre 60, texte 100 ; spotlight_product_id vérifié auprès du catalogue."
+      summary: "Admin. Les clés envoyées remplacent les anciennes. Titres 80 car. ; service : titre 60, texte 100 ; spotlight_product_id vérifié auprès du catalogue ; brands : null (marques du catalogue) ou [{name, active}], 100 max, noms uniques de 60 car."
       responses: { "200": { description: "{message, home}" }, "422": {description: invalide}, "503": {description: catalogue indisponible} }
     delete:
       summary: Retour à l'accueil d'origine.

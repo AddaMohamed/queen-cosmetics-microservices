@@ -35,8 +35,12 @@ class HomeController extends Controller
             'reviews_visible'      => $flag,
             'reviews_title'        => $title,
             'brands_visible'       => $flag,
+            'brands'               => ['sometimes', 'nullable', 'array', 'max:100'],
+            'brands.*.name'        => ['required', 'string', 'max:60', 'distinct:ignore_case'],
+            'brands.*.active'      => ['required', 'boolean'],
         ], [
             '*.regex'       => 'Couleur invalide : utilisez le format #RRGGBB.',
+            'brands.*'      => 'Chaque marque doit avoir un nom unique (60 caractères max).',
             'services.*'    => 'Chaque service doit avoir un titre (60 caractères max) et un texte (100 max).',
             '*.*'           => 'Valeur invalide.',
         ]);
@@ -45,6 +49,9 @@ class HomeController extends Controller
             if (array_key_exists($key, $data)) {
                 $data[$key] = (bool) $data[$key];
             }
+        }
+        if (isset($data['brands'])) {
+            $data['brands'] = array_values(array_map(fn ($b) => ['name' => $b['name'], 'active' => (bool) $b['active']], $data['brands']));
         }
         if (isset($data['spotlight_product_id'])) {
             $data['spotlight_product_id'] = (int) $data['spotlight_product_id'];
