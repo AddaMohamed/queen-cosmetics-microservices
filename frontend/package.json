@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test tests/"
+    "test": "node --test"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
