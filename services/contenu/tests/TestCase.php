@@ -9,16 +9,15 @@ use Illuminate\Support\Facades\Http;
 
 abstract class TestCase extends BaseTestCase
 {
-    /**
-     * Appelé par RefreshDatabase juste AVANT migrate:fresh (qui efface toutes les tables).
-     * Refuse de continuer si on n'est pas sur la base de test : la base de dev ne doit jamais être effacée.
-     */
-    protected function beforeRefreshingDatabase()
+    /** Avant que RefreshDatabase vide quoi que ce soit (beforeRefreshingDatabase serait écrasé par le trait). */
+    protected function setUpTraits()
     {
         $base = (string) config('database.connections.'.config('database.default').'.database');
         if (! str_ends_with($base, '_test')) {
             throw new \RuntimeException("Tests refusés : la base « $base » n'est pas une base de test (nom en _test).");
         }
+
+        return parent::setUpTraits();
     }
 
     /** En-têtes ajoutés par la Gateway pour un utilisateur connecté. */
