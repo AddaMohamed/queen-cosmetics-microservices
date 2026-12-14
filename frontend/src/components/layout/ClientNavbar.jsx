@@ -7,6 +7,7 @@ import { useCartCount } from '@/store/cartStore';
 import AccountMenu from './navbar/AccountMenu';
 import NavIcon from './navbar/NavIcon';
 import NavSearch from './navbar/NavSearch';
+import ProductsMenu from './navbar/ProductsMenu';
 
 function NavLink({ href, label, icon, className, badge, pathname }) {
   const active = href === '/' ? pathname === '/' : pathname.startsWith(href);
@@ -42,7 +43,9 @@ export default function ClientNavbar() {
         <ul className="cnav-main">
           <NavLink href="/" label="Accueil" icon="home" className="cnav-home" pathname={pathname} />
           <li className="cnav-search"><NavSearch onOpenChange={setSearchOpen} /></li>
-          <NavLink href="/products" label="Produits" icon="shop" className="cnav-products" pathname={pathname} />
+          {/* mêmes largeurs et repli que « Les Packs » */}
+          <NavLink href="/products" label="Produits" icon="shop" className="cnav-packs" pathname={pathname} />
+          <ProductsMenu />
           <NavLink href="/packs" label="Les Packs" icon="gift" className="cnav-packs" pathname={pathname} />
           <NavLink href="/cart" label="Panier" icon="cart" className="cnav-cart" badge={hydrated ? cartCount : 0} pathname={pathname} />
         </ul>

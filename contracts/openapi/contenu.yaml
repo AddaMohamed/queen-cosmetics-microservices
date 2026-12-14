@@ -93,6 +93,21 @@ paths:
     delete:
       summary: Retour à l'apparence d'origine (le logo envoyé est supprimé dans medias).
       responses: { "200": { description: "{message, theme}" } }
+  /api/home:
+    get:
+      summary: Sections de l'accueil (public). Valeurs d'origine tant que l'admin n'a rien changé.
+      responses:
+        "200":
+          description: >
+            {services_visible, services:[4 x {title, text}], spotlight_visible, spotlight_label,
+             spotlight_product_id|null (null = le mieux noté), spotlight_color, reviews_visible, reviews_title, brands_visible}
+  /api/admin/home:
+    put:
+      summary: "Admin. Les clés envoyées remplacent les anciennes. Titres 80 car. ; service : titre 60, texte 100 ; spotlight_product_id vérifié auprès du catalogue."
+      responses: { "200": { description: "{message, home}" }, "422": {description: invalide}, "503": {description: catalogue indisponible} }
+    delete:
+      summary: Retour à l'accueil d'origine.
+      responses: { "200": { description: "{message, home}" } }
   /api/admin/theme/logo:
     post:
       summary: "Admin, multipart : logo (JPG/PNG/WEBP, 2 Mo, 4000 px ; plus strict que medias)."

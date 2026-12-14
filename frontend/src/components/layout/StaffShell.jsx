@@ -20,37 +20,34 @@ const ICONS = {
   star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',
   flag: 'M5 21V4M5 4h11l-2 4 2 4H5',
   users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
+  home: 'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
   logout: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
 };
 
+// Menu rangé par groupes : [titre, [adresse, libellé, icône][]]
 const LINKS = {
   admin: [
-    ['/admin', 'Tableau de bord', 'grid'],
-    ['/admin/produits', 'Produits & stock', 'box'],
-    ['/admin/packs', 'Packs', 'layers'],
-    ['/admin/commandes', 'Commandes', 'clipboard'],
-    ['/admin/finances', 'Finances', 'wallet'],
-    ['/admin/publicites', 'Publicités', 'megaphone'],
-    ['/admin/barres', 'Barres du haut', 'panel'],
-    ['/admin/apparence', 'Apparence', 'palette'],
-    ['/admin/avis', 'Avis', 'star'],
-    ['/admin/reports', 'Reports', 'flag'],
-    ['/admin/utilisateurs', 'Utilisateurs', 'users'],
+    ['Pilotage', [['/admin', 'Tableau de bord', 'grid'], ['/admin/finances', 'Finances', 'wallet'], ['/admin/commandes', 'Commandes', 'clipboard']]],
+    ['Catalogue', [['/admin/produits', 'Produits & stock', 'box'], ['/admin/packs', 'Packs', 'layers']]],
+    ['Boutique', [['/admin/accueil', 'Accueil', 'home'], ['/admin/publicites', 'Publicités', 'megaphone'], ['/admin/barres', 'Barres du haut', 'panel'], ['/admin/apparence', 'Apparence', 'palette']]],
+    ['Communauté', [['/admin/avis', 'Avis', 'star'], ['/admin/reports', 'Reports', 'flag'], ['/admin/utilisateurs', 'Utilisateurs', 'users']]],
   ],
-  responsable_produits: [['/gestion/produits', 'Produits', 'box'], ['/gestion/packs', 'Packs', 'layers']],
-  responsable_commandes: [['/gestion/commandes', 'Commandes', 'clipboard']],
+  responsable_produits: [['Catalogue', [['/gestion/produits', 'Produits', 'box'], ['/gestion/packs', 'Packs', 'layers']]]],
+  responsable_commandes: [['Ventes', [['/gestion/commandes', 'Commandes', 'clipboard']]]],
 };
 
 const Icon = ({ name }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[name]} /></svg>;
 
-/** Espace du personnel : barre latérale sombre + contenu. Le cadre s'affiche tout de suite, la page attend le rôle (RequireRole). */
+/** Espace du personnel : barre latérale + barre du haut + contenu. Le cadre s'affiche tout de suite, la page attend le rôle (RequireRole). */
 export default function StaffShell({ roles, logo, children }) {
   const pathname = usePathname();
   const router = useRouter();
   const hydrated = useHydrated();
   const user = useAuthStore((s) => s.user);
   const me = hydrated ? user : null;
-  const links = (me && LINKS[me.role]) || [];
+  const groups = (me && LINKS[me.role]) || [];
+  const isActive = (href) => pathname === href || (href !== '/admin' && pathname.startsWith(`${href}/`));
+  const current = groups.flatMap(([group, links]) => links.map((l) => [group, ...l])).find(([, href]) => isActive(href));
 
   async function onLogout() {
     await logout();
@@ -62,10 +59,15 @@ export default function StaffShell({ roles, logo, children }) {
       <aside className="staff-side">
         <Link href={me?.home || '/'} className="staff-brand" aria-label="QUEEN Cosmetics — mon espace">{logo}</Link>
         <nav className="staff-nav" aria-label="Espace personnel">
-          {links.map(([href, label, icon]) => {
-            const active = pathname === href || (href !== '/admin' && pathname.startsWith(`${href}/`));
-            return <Link key={href} href={href} className={active ? 'active' : ''} aria-current={active ? 'page' : undefined}><Icon name={icon} />{label}</Link>;
-          })}
+          {groups.map(([group, links]) => (
+            <div className="staff-group" key={group}>
+              <small>{group}</small>
+              {links.map(([href, label, icon]) => {
+                const active = isActive(href);
+                return <Link key={href} href={href} className={active ? 'active' : ''} aria-current={active ? 'page' : undefined}><Icon name={icon} />{label}</Link>;
+              })}
+            </div>
+          ))}
         </nav>
         {me && (
           <div className="staff-user">
@@ -76,6 +78,10 @@ export default function StaffShell({ roles, logo, children }) {
         )}
       </aside>
       <div className="staff-main">
+        <header className="staff-top">
+          <span>{current ? <>{current[0]} <i aria-hidden="true">/</i> <strong>{current[2]}</strong></> : null}</span>
+          <Link href="/" target="_blank" rel="noopener">Voir la boutique ↗</Link>
+        </header>
         <RequireRole roles={roles}><div className="staff">{children}</div></RequireRole>
       </div>
     </div>

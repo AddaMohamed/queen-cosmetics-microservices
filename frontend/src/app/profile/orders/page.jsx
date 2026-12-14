@@ -21,7 +21,7 @@ export default function OrdersPage() {
 
   return (
     <>
-      <h1 className="pf-title">My Orders</h1>
+      <h1 className="pf-title">Mes commandes</h1>
       <FormError message={loadError} />
 
       {!orders && <p className="loading-line">Chargement…</p>}

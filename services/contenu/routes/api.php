@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdvertisementController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ThemeController;
 use App\Http\Controllers\TopBarController;
 use Illuminate\Support\Facades\Route;
@@ -12,6 +13,7 @@ Route::get('/advertisements', [AdvertisementController::class, 'index']);
 Route::get('/top-bars', [TopBarController::class, 'index']);
 Route::get('/service-links', [TopBarController::class, 'serviceLinks']);
 Route::get('/theme', [ThemeController::class, 'show']);
+Route::get('/home', [HomeController::class, 'show']);
 
 /* ── Modification : admin seulement ───────────────── */
 Route::middleware('role:admin')->prefix('admin')->group(function () {
@@ -33,4 +35,7 @@ Route::middleware('role:admin')->prefix('admin')->group(function () {
     Route::delete('/theme', [ThemeController::class, 'reset']);
     Route::post('/theme/logo', [ThemeController::class, 'logoStore'])->middleware('throttle:uploads');
     Route::delete('/theme/logo', [ThemeController::class, 'logoDestroy']);
+
+    Route::put('/home', [HomeController::class, 'update']);
+    Route::delete('/home', [HomeController::class, 'reset']);
 });

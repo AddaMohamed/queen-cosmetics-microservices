@@ -4,7 +4,6 @@ import { Fragment, useEffect, useRef } from 'react';
 import Pager from '@/components/ui/Pager';
 import { layoutCatalog, ROW, searchCatalog } from '@/lib/catalog';
 import { useScrollReveal } from '@/lib/useReveal';
-import CategoryBar from './CategoryBar';
 import GuidanceStrip from './GuidanceStrip';
 import PackCard from './PackCard';
 import PacksSection from './PacksSection';
@@ -48,7 +47,8 @@ export default function ProductsBrowser({ products, categories, packs = [], sear
 
   return (
     <section className="shop" id="produits" ref={sectionRef}>
-      {categories.length > 0 && <CategoryBar categories={categories} active={cat} onSelect={(c) => go({ cat: c })} />}
+      {/* En vue par rangées, rien d'autre ne nomme la catégorie ouverte */}
+      {cat && rows && <div className="list-head"><h2 className="pc-row-title">{cat}</h2></div>}
 
       {q && <p className="search-note">Résultats pour « {q} » : {plural(list.length, 'produit')}{foundPacks.length > 0 && ` et ${plural(foundPacks.length, 'pack')}`}</p>}
 

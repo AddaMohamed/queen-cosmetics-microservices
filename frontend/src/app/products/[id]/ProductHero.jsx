@@ -7,15 +7,15 @@ import { money } from '@/lib/format';
 import { useEntrance } from '@/lib/useReveal';
 import { MAX_QTE, useCartStore } from '@/store/cartStore';
 import ProductGallery from './ProductGallery';
-import RatingSummary from './RatingSummary';
 import VariantPicker from './VariantPicker';
 import { useFavorite } from './useFavorite';
 
 const unique = (values) => [...new Set(values.filter(Boolean))];
 
-export default function ProductHero({ product: p, reviews = [], moreHref = '#description' }) {
+/** children : description et caractéristiques, sous le bouton d'achat */
+export default function ProductHero({ product: p, children }) {
   const heroRef = useRef(null);
-  useEntrance(heroRef, '.pd-gallery, .pd-info, .pd-stats, .pd-actions');
+  useEntrance(heroRef, '.pp-gallery, .pp-info');
   const add = useCartStore((s) => s.add);
   const [notice, setNotice] = useState(null);
   const { fav, loves, toggle } = useFavorite(p.id, p.loves, (message) => setNotice({ ok: false, message }));
@@ -33,40 +33,35 @@ export default function ProductHero({ product: p, reviews = [], moreHref = '#des
   const qty = Math.min(qtyWanted, Math.max(maxQty, 1));
 
   return (
-    <div className="pd-hero" ref={heroRef}>
-      <ProductGallery images={images} name={p.name} brand={p.brand} promo={p.promo}>
-        <div className="pd-stats">
-          <Stars value={p.rating} count={p.rating_count} />
+    <div className="pp-hero" ref={heroRef}>
+      <ProductGallery images={images} name={p.name} promo={p.promo} />
+
+      <div className="pp-info">
+        {p.brand && <span className="pp-brand">{p.brand}</span>}
+        <h1 className="pp-name">{p.name}</h1>
+        <p className="pp-meta">
+          <a href="#avis"><Stars value={p.rating} count={p.rating_count} /> {p.rating_count || 0} avis</a>
           <span>{p.buyers || 0} {p.buyers > 1 ? 'personnes l’ont acheté' : 'personne l’a acheté'}</span>
-          <span><span className="pd-heart" aria-hidden="true">♥</span> {loves} {loves > 1 ? 'favoris' : 'favori'}</span>
+          <span>{loves} {loves > 1 ? 'favoris' : 'favori'}</span>
+        </p>
+        <div className="pp-price">
+          <strong>{money(price)}</strong>
+          {p.promo > 0 && <del>{money(originalPrice)}</del>}
         </div>
-      </ProductGallery>
 
-      <div className="pd-info">
-        <h1 className="pd-name">{p.name}</h1>
         <VariantPicker variants={variants} selected={selected} onSelect={setSelected} productName={p.name} />
-
-        <RatingSummary rating={p.rating} count={p.rating_count} reviews={reviews} />
-        <div className="pd-buy-info">
-          <div className="pd-price">
-            {p.promo > 0 && <del>{money(originalPrice)}</del>}
-            <strong>{money(price)}</strong>
-          </div>
-        </div>
         {stock <= 0 && <span className="status out">Rupture de stock</span>}
         {stock > 0 && stock <= 5 && <span className="status low">Plus que {stock} en stock</span>}
-      </div>
 
-      <div className="pd-actions">
-        <div className="pd-add">
+        <div className="pp-buy">
           <QuantityInput value={qty} max={maxQty} onChange={setQty} disabled={stock <= 0} />
-          <button type="button" onClick={() => setNotice(add(p, qty, selected))} disabled={stock <= 0}>{stock > 0 ? 'Ajouter' : 'Indisponible'}</button>
+          <button type="button" className="pp-add" onClick={() => setNotice(add(p, qty, selected))} disabled={stock <= 0}>{stock > 0 ? 'Ajouter au panier' : 'Indisponible'}</button>
+          <button type="button" className={`pp-fav${fav ? ' on' : ''}`} onClick={toggle} aria-pressed={fav} aria-label="Favoris" title="Favoris">
+            <span aria-hidden="true">{fav ? '♥' : '♡'}</span>
+          </button>
         </div>
-        <button type="button" className={`pd-fav${fav ? ' on' : ''}`} onClick={toggle} aria-pressed={fav}>
-          <span aria-hidden="true">{fav ? '♥' : '♡'}</span> Favoris
-        </button>
-        <a href={moreHref} className="pd-more">voir plus &gt;</a>
         <FormError message={notice?.ok ? '' : notice?.message} success={notice?.ok ? notice.message : ''} />
+        {children}
       </div>
     </div>
   );

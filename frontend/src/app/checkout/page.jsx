@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import RequireRole from '@/components/layout/RequireRole';
@@ -60,29 +61,23 @@ function Checkout() {
   }
 
   return (
-    <>
-      <div className="page-head">
+    <div className="ct">
+      <Link href="/cart" className="ct-link">← Retour au panier</Link>
+      <header className="ct-head">
         <h1 className="h-serif">Confirmation</h1>
-        <p className="lead">Vous réglez en espèces à la réception de votre colis.</p>
-      </div>
+      </header>
 
-      <form className="cart-layout" onSubmit={submit} noValidate>
-        <div className="stack">
+      <form className="ct-layout" onSubmit={submit} noValidate>
+        <div>
           <ShippingFields form={form} set={set} errors={errors} />
 
-          <section className="panel">
-            <h3>Paiement</h3>
-            <label className="pay selected">
-              <input type="radio" checked readOnly />
-              <span className="pay-ico">
-                <svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2" /><circle cx="12" cy="12" r="2.6" /></svg>
-              </span>
-              <span className="pay-txt"><strong>Paiement à la livraison</strong><small>En espèces, à la remise du colis</small></span>
-              <span className="pay-check">✓</span>
-            </label>
+          <section className="ck-sec">
+            <h2>Paiement</h2>
+            <p className="ck-pay">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2" /><circle cx="12" cy="12" r="2.6" /></svg>
+              <span><strong>Paiement à la livraison</strong><small>En espèces, à la remise du colis</small></span>
+            </p>
           </section>
-
-          <OrderLines lines={checked?.lines || items} warnings={checked?.warnings} error={errors.items} />
         </div>
 
         <CheckoutSummary
@@ -93,8 +88,10 @@ function Checkout() {
           error={order.error}
           sending={sending}
           ready={!!checked}
-        />
+        >
+          <OrderLines lines={checked?.lines || items} warnings={checked?.warnings} error={errors.items} />
+        </CheckoutSummary>
       </form>
-    </>
+    </div>
   );
 }
