@@ -57,7 +57,11 @@ class ManageProductController
 
         DB::transaction(function () use ($request, $p, $image, $gallery) {
             // Image jdida ghir ila tsiftat, sinon kanbqaw 3la l'9dima
-            $p->update($this->fields($request) + ($image ? ['image' => $image] : []));
+            // Ligne verrouillée et relue : une vente faite pendant la saisie ne doit pas être écrasée
+            Product::whereKey($p->id)->lockForUpdate()->value('id');
+            $p->refresh();
+            $stock = ['quantite_stock' => $this->stock($request->input('stock'), $request->input('stock_initial'), $p->quantite_stock)];
+            $p->update($stock + $this->fields($request) + ($image ? ['image' => $image] : []));
             $this->syncExtras($p, $request, $gallery);
             Outbox::enregistrer('produit.modifie', ['produit_id' => $p->id, 'nom' => $p->nom]);
         });
@@ -126,6 +130,12 @@ class ManageProductController
         ];
     }
 
+    // Le formulaire renvoie aussi le stock qu'il affichait : on n'applique que l'écart saisi
+    private function stock(mixed $saisi, mixed $initial, int $actuel): int
+    {
+        return $initial === null ? (int) $saisi : max(0, $actuel + (int) $saisi - (int) $initial);
+    }
+
     // Galerie maximum 10 : kan7sbou li ghadi yb9aw + li jdad
     private function checkGallery(ProductRequest $request, int $kept): void
     {
@@ -167,7 +177,12 @@ class ManageProductController
                 'prix'            => isset($r['prix']) && $r['prix'] !== '' ? round((float) $r['prix'], 2) : null,
             ];
             $existing = ! empty($r['id']) ? $product->variants()->find((int) $r['id']) : null;   // jamais la variante d'un autre produit
-            $existing ? $existing->update($values) : $product->variants()->create($values);
+            if ($existing) {
+                $values['quantite_stock'] = $this->stock($r['stock'], $r['stock_initial'] ?? null, $existing->quantite_stock);
+                $existing->update($values);
+            } else {
+                $product->variants()->create($values);
+            }
         }
         $product->syncVariantStock();
     }

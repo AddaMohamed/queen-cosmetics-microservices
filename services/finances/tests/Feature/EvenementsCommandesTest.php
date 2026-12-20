@@ -97,20 +97,28 @@ class EvenementsCommandesTest extends TestCase
     public function test_transition_impossible_ignoree(): void
     {
         $this->traiter(CommandeCreee::class, $this->creee(10));
-        $this->traiter(CommandeLivree::class, ['commande_id' => 10, 'reference' => 'QC-10']);   // pas encore acceptée
-        $this->assertSame(['En attente', 'Non paye'], $this->etat(10));
-
         $this->traiter(CommandeRefusee::class, ['commande_id' => 10, 'reference' => 'QC-10']);
         $this->traiter(CommandeAcceptee::class, ['commande_id' => 10, 'reference' => 'QC-10']);   // refusée : reste refusée
         $this->traiter(CommandeLivree::class, ['commande_id' => 10, 'reference' => 'QC-10']);
         $this->assertSame(['Refusee', 'Non paye'], $this->etat(10));
     }
 
-    public function test_commande_inconnue_ignoree(): void
+    // Un événement arrivé avant celui qu'il attend doit échouer (donc être repris), jamais être perdu
+    public function test_evenement_arrive_trop_tot_est_repris(): void
     {
-        $this->traiter(CommandeLivree::class, ['commande_id' => 999, 'reference' => 'QC-999']);
+        $this->traiter(CommandeCreee::class, $this->creee(10));
 
-        $this->assertDatabaseCount('paiements', 0);
+        foreach ([999, 10] as $id) {   // commande inconnue, puis livrée avant acceptée
+            $echec = false;   // pas de fail() dans le try : son exception est elle-même une RuntimeException
+            try {
+                $this->traiter(CommandeLivree::class, ['commande_id' => $id, 'reference' => 'QC-'.$id]);
+            } catch (\RuntimeException) {
+                $echec = true;
+            }
+            $this->assertTrue($echec, 'L’événement devait échouer pour être repris.');
+        }
+        $this->assertDatabaseCount('paiements', 1);
+        $this->assertSame(['En attente', 'Non paye'], $this->etat(10));
     }
 
     public function test_statut_inconnu_a_la_creation_devient_en_attente(): void

@@ -54,6 +54,22 @@ class ManageProductTest extends TestCase
             ->map(fn ($e) => [$e->type, json_decode($e->donnees, true)])->all();
     }
 
+    // Une vente passée pendant que le formulaire était ouvert ne doit pas être effacée par l'enregistrement
+    public function test_update_keeps_the_stock_sold_while_the_form_was_open(): void
+    {
+        $this->fakeServices();
+        $p = $this->product(['quantite_stock' => 7]);   // formulaire ouvert à 10, puis 3 vendus
+        $this->as('responsable_produits')->post("/api/manage/products/{$p->id}", ['nom' => 'Rouge', 'prix' => 100, 'stock' => 12, 'stock_initial' => 10])->assertOk();
+        $this->assertSame(9, $p->refresh()->quantite_stock);   // 7 + 2 ajoutés
+
+        $v = $p->variants()->create(['couleur' => '#AA0000', 'quantite_stock' => 2]);   // ouvert à 5, puis 3 vendus
+        $this->as('responsable_produits')->post("/api/manage/products/{$p->id}", [
+            'nom' => 'Rouge', 'prix' => 100, 'stock' => 0,
+            'variants' => json_encode([['id' => $v->id, 'couleur' => '#AA0000', 'stock' => 5, 'stock_initial' => 5]]),
+        ])->assertOk();
+        $this->assertSame([2, 2], [$v->refresh()->quantite_stock, $p->refresh()->quantite_stock]);
+    }
+
     public function test_only_the_right_role_can_write(): void
     {
         $p = $this->product();

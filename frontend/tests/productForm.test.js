@@ -6,8 +6,8 @@ const apiProduct = {
   id: 7, name: 'Eau de parfum', brand: null, category: 'Parfums', sub_category: null, age_range: null, details: null,
   original_price: 120, stock: 15, own_promotion: 0,
   variants: [
-    { id: 3, color: '#ff0000', taille: null, volume_ml: null, poids_g: null, quantite_pieces: null, prix: null, stock: 9 },
-    { id: 4, color: null, taille: null, volume_ml: 100, poids_g: null, quantite_pieces: null, prix: 140, stock: 6 },
+    { id: 3, color: '#ff0000', taille: null, volume_ml: null, poids_g: null, quantite_pieces: null, prix: null, stock: 9, stock_initial: 9 },
+    { id: 4, color: null, taille: null, volume_ml: 100, poids_g: null, quantite_pieces: null, prix: 140, stock: 6, stock_initial: 6 },
   ],
 };
 
@@ -33,8 +33,8 @@ test('variants go into the colour list or the size list', () => {
 
 test('round-trip keeps ids, never mixes colour and size, keeps prices', () => {
   assert.deepEqual(rowsToVariants(variantsToRows(apiProduct)), [
-    { id: 3, couleur: '#ff0000', taille: null, volume_ml: null, poids_g: null, quantite_pieces: null, prix: null, stock: 9 },
-    { id: 4, couleur: null, taille: null, volume_ml: 100, poids_g: null, quantite_pieces: null, prix: '140', stock: 6 },
+    { id: 3, couleur: '#ff0000', taille: null, volume_ml: null, poids_g: null, quantite_pieces: null, prix: null, stock: 9, stock_initial: 9 },
+    { id: 4, couleur: null, taille: null, volume_ml: 100, poids_g: null, quantite_pieces: null, prix: '140', stock: 6, stock_initial: 6 },
   ]);
 });
 

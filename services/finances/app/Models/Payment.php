@@ -46,12 +46,14 @@ class Payment extends Model
         $p = static::where('commande_id', $commandeId)->lockForUpdate()->first();
 
         if (! $p) {
-            Log::warning("finances : $type pour une commande inconnue, ignoré.", ['commande_id' => $commandeId]);
-
-            return;
+            // « creee » pas encore traitée : échouer pour que l'événement soit repris
+            throw new \RuntimeException("finances : $type pour la commande $commandeId pas encore connue.");
         }
         if ($p->statut_commande === $nouveau) {
             return;
+        }
+        if ($nouveau === self::LIVREE && $p->statut_commande === self::EN_ATTENTE) {
+            throw new \RuntimeException("finances : commande $commandeId livrée avant « acceptee », à reprendre.");
         }
         if (! in_array($nouveau, self::TRANSITIONS[$p->statut_commande] ?? [], true)) {
             Log::warning("finances : $type ignoré ({$p->statut_commande} → $nouveau impossible).", ['commande_id' => $commandeId]);

@@ -43,6 +43,7 @@ class ProductRequest extends FormRequest
             'details'        => ['nullable', 'string', 'max:5000'],
             'prix'           => ['required', 'numeric', 'gt:0', 'max:99999999'],
             'stock'          => ['required', 'integer', 'min:0', 'max:1000000'],
+            'stock_initial'  => ['nullable', 'integer', 'min:0'],
             'promotion'      => ['integer', 'min:0', 'max:90'],
             // Vrai contrôle d'image (contenu, pas l'extension) : 3 Mo max, 6000 px max
             'image'          => ['nullable', ...self::IMAGE],
@@ -59,6 +60,7 @@ class ProductRequest extends FormRequest
             'variants.*.poids_g'         => ['nullable', 'integer', 'min:1', 'max:1000000'],
             'variants.*.quantite_pieces' => ['nullable', 'integer', 'min:1', 'max:1000000'],
             'variants.*.stock'           => ['required', 'integer', 'min:0', 'max:1000000'],
+            'variants.*.stock_initial'   => ['nullable', 'integer', 'min:0'],
             'variants.*.prix'            => ['nullable', 'numeric', 'min:0', 'max:1000000'],
         ];
     }

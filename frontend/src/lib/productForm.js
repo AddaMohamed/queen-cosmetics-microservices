@@ -10,7 +10,7 @@ const text = (v) => (v === null || v === undefined ? '' : String(v));
 
 export function productToForm(p) {
   if (!p?.id) return EMPTY_PRODUCT;
-  return { nom: p.name, marque: p.brand || '', categorie: p.category || '', sous_categorie: p.sub_category || '', tranche_age: p.age_range || '', details: p.details || '', prix: String(p.original_price), stock: String(p.stock), promotion: String(p.own_promotion || '') };
+  return { nom: p.name, marque: p.brand || '', categorie: p.category || '', sous_categorie: p.sub_category || '', tranche_age: p.age_range || '', details: p.details || '', prix: String(p.original_price), stock: String(p.stock), stock_initial: String(p.stock), promotion: String(p.own_promotion || '') };
 }
 
 const hasSize = (v) => !!(v.taille || v.volume_ml || v.poids_g || v.quantite_pieces);
@@ -18,8 +18,8 @@ const hasSize = (v) => !!(v.taille || v.volume_ml || v.poids_g || v.quantite_pie
 /** Ancienne ligne couleur + taille : rangée dans les tailles, legacyColor signale la couleur qui sera retirée à l'enregistrement */
 export function variantsToRows(p) {
   return (p?.variants || []).map((v) => (v.color && !hasSize(v)
-    ? { ...EMPTY_COLOR, id: v.id, couleur: v.color, prix: text(v.prix), stock: String(v.stock) }
-    : { ...EMPTY_SIZE, id: v.id, taille: v.taille || '', volume_ml: text(v.volume_ml), poids_g: text(v.poids_g), quantite_pieces: text(v.quantite_pieces), prix: text(v.prix), stock: String(v.stock), ...(v.color ? { legacyColor: v.color } : {}) }));
+    ? { ...EMPTY_COLOR, id: v.id, couleur: v.color, prix: text(v.prix), stock: String(v.stock), stock_initial: String(v.stock) }
+    : { ...EMPTY_SIZE, id: v.id, taille: v.taille || '', volume_ml: text(v.volume_ml), poids_g: text(v.poids_g), quantite_pieces: text(v.quantite_pieces), prix: text(v.prix), stock: String(v.stock), stock_initial: String(v.stock), ...(v.color ? { legacyColor: v.color } : {}) }));
 }
 
 export function rowsToVariants(rows) {
@@ -34,6 +34,7 @@ export function rowsToVariants(rows) {
       quantite_pieces: color ? null : num(v.quantite_pieces),
       prix: v.prix.trim() || null,   // texte : Laravel accepte « 12,5 » et refuse le reste, au lieu d'un NaN silencieux
       stock: num(v.stock),   // vide = erreur de Laravel, jamais un 0 silencieux
+      ...(v.stock_initial !== undefined && { stock_initial: Number(v.stock_initial) }),
     };
   });
 }

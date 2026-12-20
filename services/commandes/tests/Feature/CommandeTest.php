@@ -90,6 +90,16 @@ class CommandeTest extends TestCase
         $this->commander(cle: 'pas-un-uuid')->assertStatus(422)->assertJsonValidationErrors('Idempotency-Key');
     }
 
+    // Un produit du pack à la corbeille : le pack entier n'est plus vendable (sinon plein prix pour moins de produits)
+    public function test_pack_with_a_deleted_product_cannot_be_ordered(): void
+    {
+        $this->produits[2]['supprime'] = true;
+
+        $this->commander(['items' => [['pack_id' => 4, 'quantity' => 1]]])->assertStatus(422)->assertJsonValidationErrors('items');
+        $this->assertRienEnregistre();
+        $this->postJson('/api/cart/check', ['items' => [['pack_id' => 4, 'quantity' => 1]]])->assertOk()->assertJsonPath('count', 0);
+    }
+
     public function test_not_enough_stock_is_422(): void
     {
         $this->pannes['reserver'] = 409;

@@ -56,6 +56,7 @@ class Article
             }
         }
 
-        return $contenu;
+        // Un produit manquant : le pack entier est indisponible (jamais plein prix pour moins de produits)
+        return count($contenu) === count($pack['produits']) ? $contenu : [];
     }
 }
